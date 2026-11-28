@@ -9,7 +9,7 @@
 \newcommand{\fecha}{28 de noviembre de 2026}
 \newcommand{\urlrepo}{https://github.com/mateluna2007-quant/trading_quant_system}
 % Liga de la aplicación en Streamlit Cloud: se reemplaza por \url{...} al desplegar
-\newcommand{\linkapp}{\textit{pendiente de despliegue}}
+\newcommand{\linkapp}{\url{https://terminal-quant-luna.streamlit.app}}
 \newcommand{\urlbase}{https://github.com/jans101194/trading_quant_system}
 
 \usepackage[T1]{fontenc}
@@ -62,12 +62,12 @@
 \newcommand{\EMA}{\operatorname{EMA}}
 \newcommand{\SMA}{\operatorname{SMA}}
 \newcommand{\RMA}{\operatorname{RMA}}
-% Captura de pantalla propia: se incluye si el archivo existe
-\newcommand{\captura}[3]{%
+% Captura de pantalla propia: se incluye si el archivo existe (argumento opcional: ancho relativo)
+\newcommand{\captura}[4][0.97]{%
   \begin{figure}[H]\centering
-  \IfFileExists{capturas/#1}{\includegraphics[width=0.97\linewidth]{capturas/#1}}%
-  {\fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\textit{Captura pendiente:} \texttt{\detokenize{#1}}}}}
-  \caption{#2}\label{#3}\end{figure}}
+  \IfFileExists{capturas/#2}{\includegraphics[width=#1\linewidth]{capturas/#2}}%
+  {\fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\textit{Captura pendiente:} \texttt{\detokenize{#2}}}}}
+  \caption{#3}\label{#4}\end{figure}}
 
 \begin{document}
 
@@ -370,6 +370,7 @@ La barra lateral permite elegir uno de los 13 activos o escribir cualquier ticke
 \item \textbf{Desglose Técnico:} matriz con el estado actual (largo o efectivo) de las 24 estrategias individuales y las 3 de confluencia, con sus lecturas clave.
 \item \textbf{Evaluación y Backtesting:} selector de familia y estrategia, costo por operación, tabla de métricas con la divisa, el periodo y los supuestos, gráfico sincronizado de entradas y salidas, y una comparativa de varias estrategias contra \emph{Buy \& Hold}.
 \end{enumerate}
+La interfaz usa un tema oscuro (\cod{.streamlit/config.toml}) con tipografía Geist y una paleta validada para daltonismo: azul para la serie principal, aqua para las alzas y naranja para las bajas, con las referencias (media lenta, bandas y umbrales) en grises. Se descartó el par verde/rojo convencional porque, con deuteranopía simulada, su diferencia de color es de apenas 4.7 unidades $\Delta E$ (OKLab $\times 100$), frente a 12.8 del par aqua/naranja. En la comparativa, cada estrategia conserva su color mientras permanezca seleccionada.
 
 \subsection{Pruebas automatizadas}
 El archivo \cod{tests/test\_sistema.py} contiene 15 pruebas que verifican, entre otros puntos, los valores de la SMA del ejemplo de clase, la recursión de la EMA, el orden de las Bandas de Bollinger, que RSI, estocástico y ADX permanezcan en $[0, 100]$, la identidad del MACD, el OBV con un ejemplo calculado a mano, la generación de posiciones, la ausencia de sesgo de anticipación, que el costo reduzca el rendimiento, el retorno y el \emph{drawdown} de \emph{Buy \& Hold}, y que el flujo completo genere 27 estrategias sin valores faltantes.
@@ -436,7 +437,7 @@ CONJ\_E3 Institucional & $ADX > 25$, $C > \EMA_{50}$, $\CA(\%K, \%D)$ y $\%K_{t-
 
 Las tres estrategias de confluencia combinan dimensiones distintas: CONJ\_E1 une tendencia (EMA) con impulso (MACD), CONJ\_E2 une volatilidad (Bollinger) con momentum (RSI) y CONJ\_E3 exige fuerza de tendencia (ADX), dirección (EMA) y un gatillo de momentum (estocástico). Al exigir varias condiciones simultáneas generan muy pocas señales.
 
-\subsection{Mandato Global Sugerido del escáner}
+\subsection{Mandato Global Sugerido del escáner}\label{sec:mandato}
 Para cada activo, el escáner emite un diagnóstico por familia y un mandato global. La regla exacta del \textbf{Mandato Global Sugerido} es:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item Si las Bandas de Bollinger están en estrangulamiento, es decir, si el ancho de banda actual es menor que el percentil 20 de $BW$ en la ventana analizada, el mandato es \cod{ALERTA: VOLATILIDAD}.
@@ -456,16 +457,28 @@ El repositorio público se organiza con la estructura mínima solicitada. El arc
 \paragraph{Pruebas (\cod{tests.yml}).} En cada \emph{push} a \cod{main} y en cada \emph{pull request} se instalan las dependencias y se ejecutan las 15 pruebas con \cod{pytest}. Un cambio que altere una fórmula o la lógica de las posiciones se detecta antes de llegar a la aplicación.
 
 \subsection{Despliegue en Streamlit Cloud}
-La aplicación se publica desde el repositorio de GitHub en Streamlit Community Cloud, con \cod{app.py} como archivo principal y Python 3.12. Cada \emph{push} a la rama \cod{main} actualiza la aplicación automáticamente, incluidos los \emph{commits} diarios del escáner, que refrescan los indicadores clave de la primera pestaña.
+La aplicación se publica desde el repositorio de GitHub en Streamlit Community Cloud (\linkapp), con \cod{app.py} como archivo principal y las dependencias de \cod{requirements.txt}. Es pública: se abre sin iniciar sesión. Cada \emph{push} a la rama \cod{main} actualiza la aplicación automáticamente, incluidos los \emph{commits} diarios del escáner, que refrescan los indicadores clave de la primera pestaña.
 
 \subsection{Evidencia del sistema en producción}
-Las siguientes capturas son propias y corresponden al repositorio público y a la aplicación desplegada.
+Las siguientes capturas son propias y se tomaron el 28/11/2026 del repositorio público y de la aplicación publicada. En la terminal se eligió NAFTRAC.MX con el rango fijo del caso práctico (29/11/2024 a 27/11/2026).
 
-\captura{github_repositorio.png}{Estructura del repositorio público en GitHub}{fig:repo}
-\captura{github_actions.png}{Ejecuciones exitosas de los \emph{workflows} en GitHub Actions}{fig:actions}
+\captura[0.74]{github_repositorio.png}{Estructura del repositorio público en GitHub}{fig:repo}
+La Figura~\ref{fig:repo} muestra la raíz del repositorio con la estructura solicitada. Contiene las carpetas de los \emph{workflows} (\cod{.github/workflows}), del tema visual (\cod{.streamlit}), de los datos (\cod{data}), del reporte (\cod{reporte}), del código (\cod{src}) y de las pruebas (\cod{tests}), además de los archivos \cod{.gitignore}, \cod{README.md}, \cod{app.py}, \cod{pytest.ini} y \cod{requirements.txt}. No aparecen \cod{venv/} ni \cod{\_\_pycache\_\_/}, que el \cod{.gitignore} excluye. El último \emph{commit} lo hizo \cod{github-actions[bot]} con el mensaje ``Actualización automática de señales de mercado [skip ci]'': el escáner escribe sus resultados en el repositorio sin intervención manual.
+
+\captura{github_actions.png}{Ejecuciones de GitHub Actions asociadas a un \emph{commit} de la rama \cod{main}}{fig:actions}
+En la Figura~\ref{fig:actions} los dos \emph{workflows} terminaron con éxito sobre el mismo \emph{commit}. El escáner (\cod{run-scanner}, lanzado manualmente con \cod{workflow\_dispatch}) completó en 30 segundos todos sus pasos: clonar el repositorio, configurar Python, instalar las dependencias, ejecutar el escáner y sincronizar \cod{data/}. Las pruebas se dispararon con el \emph{push} y pasaron. Fuera de estas ejecuciones manuales, el escáner corre solo de lunes a viernes a las 22:00 UTC.
+
 \captura{app_tab1.png}{Pestaña 1 de la terminal: Análisis Gráfico}{fig:tab1}
-\captura{app_tab2.png}{Pestaña 2 de la terminal: Desglose Técnico}{fig:tab2}
-\captura{app_tab3.png}{Pestaña 3 de la terminal: Evaluación y Backtesting (NAFTRAC.MX, rango fijo del caso práctico)}{fig:tab3}
+En la parte superior de la Figura~\ref{fig:tab1} están los indicadores del último escaneo de NAFTRAC.MX (27/11/2026): cierre de 71.36 MXN, RSI de 63.06, ADX de 30.82, diagnóstico MACD ``Transición/Ruido'' y Mandato Global ``Hold Largo''. La lectura es coherente: un ADX mayor que 25 indica una tendencia con fuerza, el RSI está en la zona alcista (55--70) sin llegar a sobrecompra, y el mandato, según la regla de la sección~\ref{sec:mandato}, implica que la EMA 20 sigue por encima de la EMA 50 sin estrangulamiento de las bandas. Abajo aparece el gráfico de velas (aqua al alza, naranja a la baja) con las EMA de 20 y 50 sesiones, las Bandas de Bollinger y los paneles de volumen y MACD.
+
+\captura[0.72]{app_tab2.png}{Pestaña 2 de la terminal: Desglose Técnico}{fig:tab2}
+La Figura~\ref{fig:tab2} resume la posición de cada estrategia al último cierre del periodo (27/11/2026). Están en largo 16 de las 24 estrategias individuales, entre ellas las cuatro de medias móviles y las tres del estocástico, mientras que las dos de Bollinger están en efectivo. Entre las de confluencia, CONJ\_E1 y CONJ\_E3 están en largo y CONJ\_E2 en efectivo. Cada fila muestra las lecturas que evalúa su regla, por ejemplo el cierre y las EMA de 20 y 50 sesiones en las medias móviles.
+
+\captura{app_tab3.png}{Pestaña 3 de la terminal: Evaluación y Backtesting}{fig:tab3}
+La Figura~\ref{fig:tab3} evalúa la estrategia que la pestaña muestra por defecto, MM\_E1 (cruce del cierre con la SMA 50). La nota bajo la tabla documenta los supuestos: divisa MXN, periodo del 12/02/2025 al 27/11/2026 (450 sesiones tras el calentamiento), anualización de 252 días, Sharpe con $r_f = 0$ y costo de 0 pb. MM\_E1 rindió 13.76\,\% con 20 operaciones, frente a 39.70\,\% de \emph{Buy \& Hold}; son las mismas cifras del Anexo~\ref{anexo:completo}.
+
+\captura{app_tab3_comparativa.png}{Comparativa multiestrategia de la terminal frente a \emph{Buy \& Hold}}{fig:tab3cmp}
+La comparativa de la Figura~\ref{fig:tab3cmp} reproduce las cifras de la Tabla~\ref{tab:caso_naftrac} para MM\_E4 y CONJ\_E1: retornos de 2.39\,\% y 42.25\,\%, Sharpe de 0.23 y 1.39, y 2 y 1 operaciones. La coincidencia confirma que el reporte y la aplicación usan el mismo código (\cod{src/pipeline.py}).
 
 % ==================================================================
 \section{Caso práctico de backtesting}\label{sec:caso}
@@ -617,6 +630,7 @@ La Figura~\ref{fig:dispersion} compara el Sharpe de las 27 estrategias en NAFTRA
 \item Terminal con ticker libre, rango de fechas fijo, tabla de métricas con supuestos visibles, comparativa de varias estrategias y caché con vigencia de una hora; corrección del marcador espurio de ``salida'' en la primera sesión del gráfico.
 \item Bitácora CSV con columnas fijas y fecha de escaneo, dependencias con versiones exactas, permisos explícitos del \emph{workflow} y Python 3.12.
 \item 15 pruebas automatizadas y un \emph{workflow} de pruebas en cada \emph{push}.
+\item Interfaz con tema oscuro, tipografía Geist, fechas en español y paleta validada para daltonismo; lectura del JSON del escáner en UTF-8 para que los acentos se muestren bien también en Windows.
 \end{itemize}
 
 % ==================================================================
