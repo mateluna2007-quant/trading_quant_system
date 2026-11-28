@@ -1,23 +1,15 @@
 import os
 import json
+import datetime
 import streamlit as st
 import pandas as pd
-import yfinance as yf
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 # Importar ecosistema completo
-from src.indicators import (
-    calcular_medias_moviles, calcular_bollinger, calcular_macd,
-    calcular_estocastico, calcular_obv, calcular_adx,
-    calcular_rsi, calcular_parabolic_sar
-)
-from src.strategies import (
-    estrategias_medias_moviles, estrategias_bollinger, estrategias_estocastico,
-    estrategias_obv, estrategias_macd, estrategias_adx, estrategias_rsi, estrategias_sar,
-    estrategias_conjuntas
-)
+from src.pipeline import descargar_ohlcv, calcular_indicadores, aplicar_estrategias
 from src.backtester import calcular_rendimientos, calcular_metricas
+from src.config import CESTA_ACTIVOS, PERIODOS_HISTORICOS, obtener_divisa, dias_anualizacion
 
 # ==========================================
 # Configuración del Dashboard (Estética Vino y Carbón)
@@ -53,12 +45,25 @@ df_scanner = pd.DataFrame(scanner_data) if scanner_data else pd.DataFrame()
 st.sidebar.title("📊 Terminal Cuantitativa")
 st.sidebar.markdown("---")
 
-activos_disponibles = ["AAPL", "MSFT", "NVDA", "AMZN", "META", "TSLA", "BTC-USD","AMXB.MX"]
+activos_disponibles = list(CESTA_ACTIVOS)
 if not df_scanner.empty and "Activo" in df_scanner.columns:
-    activos_disponibles = df_scanner["Activo"].tolist()
+    activos_disponibles += [a for a in df_scanner["Activo"].tolist() if a not in activos_disponibles]
 
 activo_seleccionado = st.sidebar.selectbox("🎯 Selección de Activo", activos_disponibles)
-periodo = st.sidebar.select_slider("⏱ Período Histórico", options=["6mo", "1y", "2y", "4y"], value="1y")
+ticker_libre = st.sidebar.text_input("✍️ Otro ticker (Yahoo Finance)", "", placeholder="Ej. BIMBOA.MX, SPY").strip().upper()
+if ticker_libre:
+    activo_seleccionado = ticker_libre
+divisa = obtener_divisa(activo_seleccionado)
+usar_fechas = st.sidebar.toggle("📅 Rango de fechas fijo", value=False,
+                                help="Fija inicio y fin para que el backtest sea reproducible en cualquier día.")
+if usar_fechas:
+    col_ini, col_fin = st.sidebar.columns(2)
+    fecha_inicio = col_ini.date_input("Inicio", value=datetime.date.today() - datetime.timedelta(days=730))
+    fecha_fin = col_fin.date_input("Fin (incluido)", value=datetime.date.today())
+    periodo = None
+else:
+    fecha_inicio = fecha_fin = None
+    periodo = st.sidebar.select_slider("⏱ Período Histórico", options=PERIODOS_HISTORICOS, value="1y")
 
 with st.sidebar.expander("🎛️ Parámetros de Indicadores", expanded=False):
     st.markdown("**Medias Móviles**")
@@ -96,42 +101,26 @@ overlays_seleccionados = st.sidebar.multiselect("Superposiciones Técnicas", [op
 st.sidebar.markdown("**Paneles Inferiores**")
 subplots_seleccionados = st.sidebar.multiselect("Osciladores", ["Volumen", "MACD", "RSI", "OBV", "ADX", "Estocástico"], default=["Volumen", "MACD"], label_visibility="collapsed")
 
+st.sidebar.markdown("---")
+st.sidebar.caption("Proyecto Final · Módulo VI · Diplomado en Finanzas Bursátiles Cuantitativas con Python  \n"
+                   "Mateo Rafael Luna Paredes  \n"
+                   "Uso académico: no constituye recomendación de inversión.")
+
 # ==========================================
 # CÁLCULOS DINÁMICOS EN BACKEND
 # ==========================================
-@st.cache_data(show_spinner="Procesando datos...")
-def obtener_datos_grafica(ticker, period, mm_r, mm_l, bb_p, bb_s, m_r, m_l, m_s, r_p, a_p, s_k, s_d, sar_p, sar_m):
-    df = yf.download(ticker, period=period, progress=False)
-    if df.empty: return None
-    if isinstance(df.columns, pd.MultiIndex):
-        df = df.xs(ticker, level=1, axis=1) if ticker in df.columns.get_level_values(1) else df.copy()
-        df.columns = df.columns.get_level_values(0)
-    for col in ['Open', 'High', 'Low', 'Close', 'Volume']:
-        if col in df.columns: df[col] = pd.to_numeric(df[col], errors='coerce')
-    
-    df = calcular_medias_moviles(df, 'Close', mm_r, mm_l)
-    df = calcular_bollinger(df, 'Close', bb_p, bb_s)
-    df = calcular_macd(df, 'Close', m_r, m_l, m_s)
-    df = calcular_estocastico(df, 'High', 'Low', 'Close', s_k, s_d)
-    df = calcular_obv(df, 'Close', 'Volume')
-    df = calcular_adx(df, 'High', 'Low', 'Close', a_p)
-    df = calcular_rsi(df, 'Close', r_p)
-    df = calcular_parabolic_sar(df, 'High', 'Low', sar_p, sar_m)
-    df.dropna(inplace=True)
-    return df
+@st.cache_data(ttl=3600, show_spinner="Procesando datos...")
+def obtener_datos_grafica(ticker, period, inicio, fin, mm_r, mm_l, bb_p, bb_s, m_r, m_l, m_s, r_p, a_p, s_k, s_d, sar_p, sar_m):
+    df = descargar_ohlcv(ticker, period=period, inicio=inicio, fin=fin)
+    if df is None: return None
+    return calcular_indicadores(df, mm_r, mm_l, bb_p, bb_s, m_r, m_l, m_s, r_p, a_p, s_k, s_d, sar_p, sar_m)
 
-df_chart = obtener_datos_grafica(activo_seleccionado, periodo, mm_rapida, mm_lenta, bb_periodos, bb_std, macd_r, macd_l, macd_s, rsi_p, adx_p, sto_k, sto_d, sar_paso, sar_max)
+df_chart = obtener_datos_grafica(activo_seleccionado, periodo, fecha_inicio, fecha_fin, mm_rapida, mm_lenta, bb_periodos, bb_std, macd_r, macd_l, macd_s, rsi_p, adx_p, sto_k, sto_d, sar_paso, sar_max)
+if df_chart is None or df_chart.empty:
+    st.warning(f"No se obtuvieron datos suficientes para **{activo_seleccionado}**. Verifique el ticker en Yahoo Finance o amplíe el período histórico.")
 
 if df_chart is not None and not df_chart.empty:
-    df_chart = estrategias_medias_moviles(df_chart, mm_r=mm_rapida, mm_l=mm_lenta)
-    df_chart = estrategias_bollinger(df_chart, periodos=bb_periodos)
-    df_chart = estrategias_estocastico(df_chart)
-    df_chart = estrategias_obv(df_chart, sma_obv=20, ema_obv=10, sma2_obv=30, sma_precio=mm_rapida)
-    df_chart = estrategias_macd(df_chart)
-    df_chart = estrategias_adx(df_chart, umbral=25)
-    df_chart = estrategias_rsi(df_chart, rsi_p=rsi_p, sma_rsi=9)
-    df_chart = estrategias_sar(df_chart, ema_l=mm_lenta)
-    df_chart = estrategias_conjuntas(df_chart, ema_l=mm_lenta, bb_p=bb_periodos, rsi_p=rsi_p, adx_u=25)
+    df_chart = aplicar_estrategias(df_chart, mm_r=mm_rapida, mm_l=mm_lenta, bb_p=bb_periodos, r_p=rsi_p)
 
 # ==========================================
 # VISTA PRINCIPAL (3 PESTAÑAS)
@@ -148,7 +137,8 @@ with tab_grafico:
             mandato = data_activo.get('Mandato_Global_Sugerido', 'N/A')
             color_mandato = "🔴" if "CASH" in mandato.upper() or "LIQUIDAR" in mandato.upper() else ("🟢" if "LARG" in mandato.upper() or "COMP" in mandato.upper() else "⚪")
 
-            kpi1.metric("Último Cierre", f"${data_activo.get('Cierre_USD', 0)}")
+            cierre_scanner = data_activo.get('Cierre', data_activo.get('Cierre_USD', 0))
+            kpi1.metric(f"Último Cierre ({divisa})", f"${cierre_scanner:,.2f}")
             kpi2.metric("RSI (Scanner)", data_activo.get('RSI_14', 0))
             kpi3.metric("ADX (Scanner)", data_activo.get('Fuerza_ADX', 0))
             kpi4.metric("Señal MACD", data_activo.get('Diagnostico_MACD', 'N/A'))
@@ -216,7 +206,7 @@ with tab_grafico:
             fig.update_xaxes(rangeslider_visible=False, showgrid=True, gridcolor='#e0e6ed', row=i, col=1)
             fig.update_yaxes(showgrid=True, gridcolor='#e0e6ed', row=i, col=1)
             
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 # ----------------- TAB 2: DATOS DINÁMICOS -----------------
 with tab_datos:
@@ -226,7 +216,7 @@ with tab_datos:
         ultima_fila = df_chart.iloc[-1]
         
         c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Cierre Actual", f"${ultima_fila['Close']:,.2f}")
+        c1.metric(f"Cierre Actual ({divisa})", f"${ultima_fila['Close']:,.2f}")
         c2.metric("Volumen Negociado", f"{ultima_fila['Volume']:,.0f}")
         c3.metric(f"RSI ({rsi_p})", f"{ultima_fila[f'RSI_{rsi_p}']:.2f}")
         c4.metric(f"Fuerza ADX ({adx_p})", f"{ultima_fila['ADX']:.2f}")
@@ -294,11 +284,11 @@ with tab_datos:
         }
 
         df_dinamico = pd.DataFrame(filas_desglose_individual)
-        st.dataframe(df_dinamico, use_container_width=True, hide_index=True, column_config=column_cfg)
+        st.dataframe(df_dinamico, width="stretch", hide_index=True, column_config=column_cfg)
 
         st.markdown("#### 🔗 Sinergia Cuantitativa (Sistemas de Confirmación Múltiple)")
         df_conjunto = pd.DataFrame(filas_desglose_conjunta)
-        st.dataframe(df_conjunto, use_container_width=True, hide_index=True, column_config=column_cfg)
+        st.dataframe(df_conjunto, width="stretch", hide_index=True, column_config=column_cfg)
 
 # ----------------- TAB 3: BACKTESTING -----------------
 with tab_backtest:
@@ -334,9 +324,18 @@ with tab_backtest:
                 format_func=lambda x: x.replace(prefijo, '').replace('_', ' ')
             )
         
-        df_bt, cols_retornos = calcular_rendimientos(df_chart.copy(), 'Close', [estrategia_visual])
+        costo_bps = st.slider("💸 Costo por operación (puntos base, 1 pb = 0.01%)", 0, 50, 0,
+                              help="Se descuenta en cada entrada y salida. En 0, el backtest no considera comisiones ni slippage.")
+        periodos_anuales = dias_anualizacion(activo_seleccionado)
+
+        df_bt, cols_retornos = calcular_rendimientos(df_chart.copy(), 'Close', [estrategia_visual], costo_bps=costo_bps)
         nombre_estrategia = estrategia_visual.replace('Pos_', '')
-        df_metrics = calcular_metricas(df_bt, cols_retornos, [nombre_estrategia])
+        df_metrics = calcular_metricas(df_bt, cols_retornos, [nombre_estrategia], periodos_anuales=periodos_anuales)
+
+        st.markdown("#### 📊 Métricas de Desempeño vs Buy & Hold")
+        st.dataframe(df_metrics, width="stretch", hide_index=True)
+        st.caption(f"Divisa: {divisa} · Período: {df_bt.index[0]:%d/%m/%Y} a {df_bt.index[-1]:%d/%m/%Y} ({len(df_bt)} sesiones tras el calentamiento) · "
+                   f"Anualización: {periodos_anuales} días · Sharpe con tasa libre de riesgo rf = 0 · Costo por operación: {costo_bps} pb.")
         
         st.markdown(f"#### Análisis Sincronizado de Capital vs Entradas en `{nombre_estrategia}`")
         
@@ -355,7 +354,7 @@ with tab_backtest:
 
         fig_bt.add_trace(go.Scatter(x=df_bt.index, y=df_bt['Close'], mode='lines', name='Precio Activo', line=dict(color='#1C1C1E', width=1.5)), row=1, col=1)
         
-        cambios = df_bt[estrategia_visual].diff()
+        cambios = df_bt[estrategia_visual].diff().fillna(0)  # el primer día no es un cambio de posición
         compras = df_bt[(cambios != 0) & (df_bt[estrategia_visual] == 1.0)]
         salidas_cash = df_bt[(cambios != 0) & (df_bt[estrategia_visual] == 0.0)]
         
@@ -442,6 +441,31 @@ with tab_backtest:
         fig_bt.add_trace(go.Scatter(x=df_bt.index, y=df_bt[f'Cum_{ret_col}'], mode='lines', name=f'Retorno Long-Only', line=dict(color='#9B2226', width=2)), row=row_equity, col=1)
         
         fig_bt.update_layout(height=altura_grafico, template='plotly_white', plot_bgcolor='#F8F7F4', paper_bgcolor='#F8F7F4', margin=dict(l=10, r=10, t=30, b=10), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(color="#1C1C1E")))
-        
-        st.plotly_chart(fig_bt, use_container_width=True)
-        st.dataframe(df_metrics, use_container_width=True, hide_index=True)
+
+        st.plotly_chart(fig_bt, width="stretch")
+
+        # --- Comparativa Multiestrategia vs Buy & Hold ---
+        st.markdown("---")
+        st.markdown("#### 🏁 Comparativa Multiestrategia vs Buy & Hold")
+        defaults_comparativa = [c for c in ["Pos_MM_E4_Cruce_EMA", "Pos_CONJ_E1_Momentum"] if c in cols_posicion]
+        estrategias_comparar = st.multiselect(
+            "Seleccione las estrategias a comparar (de cualquier familia)",
+            cols_posicion, default=defaults_comparativa,
+            format_func=lambda x: x.replace('Pos_', '').replace('_', ' ')
+        )
+        if estrategias_comparar:
+            df_cmp, cols_ret_cmp = calcular_rendimientos(df_chart.copy(), 'Close', estrategias_comparar, costo_bps=costo_bps)
+            nombres_cmp = [c.replace('Pos_', '') for c in estrategias_comparar]
+            st.dataframe(calcular_metricas(df_cmp, cols_ret_cmp, nombres_cmp, periodos_anuales=periodos_anuales),
+                         width="stretch", hide_index=True)
+
+            fig_cmp = go.Figure()
+            fig_cmp.add_trace(go.Scatter(x=df_cmp.index, y=df_cmp['Cum_Retorno_Mercado'], mode='lines', name='Buy & Hold', line=dict(color='#1C1C1E', width=2.5)))
+            paleta = ['#9B2226', '#C9A227', '#6A1B29', '#2E86AB', '#27ae60', '#7f8c8d']
+            for i, (col_ret, nombre) in enumerate(zip(cols_ret_cmp[1:], nombres_cmp)):
+                fig_cmp.add_trace(go.Scatter(x=df_cmp.index, y=df_cmp[f'Cum_{col_ret}'], mode='lines', name=nombre.replace('_', ' '), line=dict(color=paleta[i % len(paleta)], width=2)))
+            fig_cmp.add_hline(y=1.0, line_dash="dash", line_color="#7f8c8d")
+            fig_cmp.update_layout(height=450, template='plotly_white', plot_bgcolor='#F8F7F4', paper_bgcolor='#F8F7F4',
+                                  title=f"Evolución de Capital Long-Only (Base 1.0) · {activo_seleccionado} · {divisa}",
+                                  margin=dict(l=10, r=10, t=50, b=10), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+            st.plotly_chart(fig_cmp, width="stretch")
