@@ -7,7 +7,7 @@ Diplomado en Finanzas Bursátiles Cuantitativas con Python · Autor: **Mateo Raf
 
 Terminal web en Streamlit que calcula 8 indicadores técnicos, genera señales con 27 estrategias Long-Only y evalúa su desempeño histórico contra Buy & Hold. Un escáner automático (GitHub Actions) audita la cesta de activos cada día hábil y guarda el diagnóstico en `data/`.
 
-- **Aplicación en línea:** _(se agrega al desplegar en Streamlit Cloud)_
+- **Aplicación en línea:** https://terminal-quant-luna.streamlit.app
 - **Repositorio base:** este proyecto parte del sistema desarrollado en clase por el Dr. Jorge Alberto Nájera Salmerón ([jans101194/trading_quant_system](https://github.com/jans101194/trading_quant_system)). Las aportaciones propias se listan al final.
 
 ## Estructura
@@ -15,6 +15,7 @@ Terminal web en Streamlit que calcula 8 indicadores técnicos, genera señales c
 ```
 trading_quant_system/
 ├── app.py                        # Terminal web (Streamlit): 3 pestañas
+├── .streamlit/config.toml        # Tema visual de la terminal (oscuro, tipografía Geist)
 ├── src/
 │   ├── config.py                 # Cesta de activos, divisas y días de anualización
 │   ├── pipeline.py               # Flujo compartido: descarga → indicadores → estrategias
@@ -112,3 +113,5 @@ Requiere Python 3.11 o superior.
 - Rango de fechas fijo (inicio y fin) además de los períodos relativos, para que un backtest sea reproducible en cualquier día.
 - Bitácora CSV con columnas fijas y fecha de escaneo, para anexar corridas sin desalinear columnas.
 - Pruebas automatizadas (`tests/`) y workflow de pruebas en cada push.
+- Interfaz rediseñada: tema oscuro sobrio, tipografía Geist, fechas en español y colores de gráficas validados para daltonismo (azul para la serie principal, aqua para alzas y naranja para bajas).
+- Lectura del JSON del escáner en UTF-8, para que los acentos se muestren bien también en Windows.

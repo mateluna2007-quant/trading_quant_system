@@ -1,0 +1,26 @@
+# Tema de la terminal: oscuro y sobrio, con tipografía Geist.
+# Los colores de las gráficas se definen en app.py (paleta validada para daltonismo).
+
+[theme]
+base = "dark"
+primaryColor = "#338ced"
+backgroundColor = "#050607"
+secondaryBackgroundColor = "#0e1113"
+textColor = "#f2f4f5"
+linkColor = "#f2f4f5"
+borderColor = "#1f2427"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "0.5rem"
+buttonRadius = "full"
+font = "Geist:https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap, sans-serif"
+codeFont = "Geist Mono:https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap, monospace"
+headingFontWeights = [600, 500, 500, 500, 500, 500]
+metricValueFontWeight = 500
+dataframeBorderColor = "#1f2427"
+dataframeHeaderBackgroundColor = "#0b0d0f"
+chartCategoricalColors = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
+
+[theme.sidebar]
+backgroundColor = "#08090a"
+secondaryBackgroundColor = "#0e1113"
