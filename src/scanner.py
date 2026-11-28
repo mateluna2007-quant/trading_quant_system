@@ -9,6 +9,7 @@ from indicators import (
     calcular_medias_moviles, calcular_bollinger, calcular_estocastico,
     calcular_obv, calcular_macd, calcular_adx, calcular_rsi, calcular_parabolic_sar
 )
+from config import CESTA_ACTIVOS, obtener_divisa
 
 def auditar_activo(ticker):
     try:
@@ -148,7 +149,8 @@ def auditar_activo(ticker):
         return {
             "Activo": ticker,
             "Fecha": fecha_corte,
-            "Cierre_USD": round(cierre_actual, 2),
+            "Cierre": round(cierre_actual, 2),
+            "Divisa": obtener_divisa(ticker),
             "Fase_Mercado_Macro": mm_estado,
             "Fuerza_ADX": round(adx_val, 2),
             "RSI_14": round(rsi_actual, 2),
@@ -163,20 +165,28 @@ def auditar_activo(ticker):
     except Exception as e:
         return {"Activo": ticker, "Error": str(e)}
 
+COLUMNAS_LOG = [
+    "Fecha_Escaneo", "Activo", "Fecha", "Cierre", "Divisa", "Fase_Mercado_Macro", "Fuerza_ADX",
+    "RSI_14", "SAR_Distancia_%", "Diagnostico_MACD", "Mandato_OBV", "Mandato_ADX",
+    "Mandato_SAR", "Mandato_Global_Sugerido", "Error"
+]
+
 def ejecutar_escaneo():
-    cesta_activos = ["AAPL", "MSFT", "NVDA", "AMZN", "META", "TSLA", "BTC-USD","AMXB.MX"]
     print("Inicializando Escáner de Mercado Institucional...")
-    resultados = [auditar_activo(ticker) for ticker in cesta_activos]
+    resultados = [auditar_activo(ticker) for ticker in CESTA_ACTIVOS]
     os.makedirs('data', exist_ok=True)
-    
-    with open('data/latest_market_scan.json', 'w') as f:
-        json.dump(resultados, f, indent=4)
-        
-    df_resultados = pd.DataFrame(resultados)
+
+    with open('data/latest_market_scan.json', 'w', encoding='utf-8') as f:
+        json.dump(resultados, f, indent=4, ensure_ascii=False)
+
+    # Bitácora histórica: columnas fijas para que cada corrida se pueda anexar sin desalinear el CSV
+    df_resultados = pd.DataFrame(resultados).reindex(columns=COLUMNAS_LOG)
+    df_resultados["Fecha_Escaneo"] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
     csv_path = 'data/signals_log.csv'
     if os.path.exists(csv_path): df_resultados.to_csv(csv_path, mode='a', header=False, index=False)
     else: df_resultados.to_csv(csv_path, index=False)
-    print(f"Escaneo finalizado. {len(resultados)} activos procesados.")
+    errores = sum(1 for r in resultados if "Error" in r)
+    print(f"Escaneo finalizado. {len(resultados)} activos procesados ({errores} con error).")
 
 if __name__ == "__main__":
     ejecutar_escaneo()
