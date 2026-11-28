@@ -1,0 +1,29 @@
+Estrategia,Retorno Total (%),Volatilidad Anual (%),Max Drawdown (%),Sharpe Ratio,Operaciones,Exposición (%)
+Buy & Hold (Mercado),53.39,15.56,-13.61,0.8,0,100.0
+MM_E1_Precio_vs_SMA (Long-Only),6.09,11.57,-17.22,0.19,46,57.6
+MM_E2_Cruce_SMA (Long-Only),6.71,11.49,-19.63,0.21,12,53.8
+MM_E3_Precio_vs_EMA (Long-Only),9.85,12.1,-17.44,0.27,54,62.3
+MM_E4_Cruce_EMA (Long-Only),33.9,11.41,-13.5,0.73,8,52.0
+BB_E1_Reversion (Long-Only),38.32,10.84,-9.88,0.85,12,47.0
+BB_E2_Breakout (Long-Only),10.69,8.87,-10.97,0.35,18,32.1
+STOCH_E1_Extremos (Long-Only),30.77,10.44,-9.29,0.73,28,44.0
+STOCH_E2_Cruce_Puro (Long-Only),7.49,10.69,-18.49,0.23,200,50.6
+STOCH_E3_Filtro_Institucional (Long-Only),54.68,10.69,-9.88,1.13,19,49.7
+OBV_E1_OBV_vs_SMA (Long-Only),-2.45,11.39,-15.37,-0.0,62,57.8
+OBV_E2_OBV_vs_EMA (Long-Only),13.45,11.1,-13.3,0.36,83,55.6
+OBV_E3_Cruce_Medias (Long-Only),-2.68,11.86,-20.75,-0.0,22,59.8
+OBV_E4_Filtro_Dual (Long-Only),3.79,10.25,-17.08,0.15,63,45.1
+MACD_E1_Cruce_Clasico (Long-Only),20.84,10.59,-14.49,0.53,40,51.7
+MACD_E2_Cruce_Cero (Long-Only),0.65,11.64,-23.84,0.07,23,58.2
+MACD_E3_Inflexion_Hist (Long-Only),18.89,11.53,-11.24,0.45,35,48.6
+ADX_E1_DMI_Crudo (Long-Only),10.42,11.38,-17.6,0.29,58,57.3
+ADX_E2_Filtro_Integral (Long-Only),9.85,7.07,-6.73,0.39,12,18.2
+RSI_E1_Clasica_70_30 (Long-Only),14.53,8.83,-8.98,0.45,2,34.3
+RSI_E2_Linea_Central (Long-Only),1.71,11.65,-19.73,0.1,70,57.5
+RSI_E3_Gatillo_Dinamico (Long-Only),1.68,10.61,-13.76,0.09,106,49.1
+RSI_E4_Extrema_80_20 (Long-Only),45.77,12.84,-10.5,0.84,1,65.3
+SAR_E1_Puro (Long-Only),-4.8,10.56,-21.14,-0.07,44,53.8
+SAR_E2_Filtro_EMA (Long-Only),4.73,9.42,-10.63,0.18,49,42.2
+CONJ_E1_Momentum (Long-Only),40.42,13.65,-14.46,0.73,5,76.3
+CONJ_E2_Reversion (Long-Only),0.0,0.0,0.0,0.0,0,0.0
+CONJ_E3_Institucional (Long-Only),52.23,15.53,-13.61,0.79,1,99.5

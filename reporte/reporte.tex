@@ -1,0 +1,682 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ------------------------------------------------------------------
+% Datos del documento (se actualizan al desplegar)
+% ------------------------------------------------------------------
+\newcommand{\institucion}{UNAM FES Acatlán -- Universidad de Guanajuato}
+\newcommand{\autor}{Mateo Rafael Luna Paredes}
+\newcommand{\docente}{Dr. Jorge Alberto Nájera Salmerón}
+\newcommand{\fecha}{28 de noviembre de 2026}
+\newcommand{\urlrepo}{https://github.com/mateluna2007-quant/trading_quant_system}
+% Liga de la aplicación en Streamlit Cloud: se reemplaza por \url{...} al desplegar
+\newcommand{\linkapp}{\textit{pendiente de despliegue}}
+\newcommand{\urlbase}{https://github.com/jans101194/trading_quant_system}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[letterpaper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,tabularx,array,multirow,makecell}
+\usepackage{float}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage{csquotes}
+
+\definecolor{vino}{HTML}{9B2226}
+\definecolor{carbon}{HTML}{1C1C1E}
+\definecolor{oro}{HTML}{C9A227}
+\definecolor{gris}{HTML}{F2F1EE}
+\hypersetup{colorlinks=true,linkcolor=carbon,urlcolor=vino,citecolor=carbon}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2.5em}
+\renewcommand{\arraystretch}{1.15}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,backgroundcolor=\color{gris},columns=fixed,keepspaces=true}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Terminal Quant · Proyecto Final Módulo VI}
+\fancyhead[R]{\small \autor}
+\fancyfoot[C]{\small \thepage}
+
+\newcommand{\cod}[1]{\texttt{#1}}
+% Filas de tabla generadas por caso_practico.py: lectura con la primitiva de TeX para que
+% \bottomrule pueda seguir al archivo dentro del entorno tabular
+\makeatletter
+\newcommand{\tablainput}[1]{\@@input #1 }
+\makeatother
+\newcommand{\encabezadometricas}{Estrategia & \makecell[r]{Retorno\\ total (\%)} & \makecell[r]{Volatilidad\\ anual (\%)} & \makecell[r]{Máximo\\ drawdown (\%)} & Sharpe & \makecell[r]{Opera-\\ ciones} & \makecell[r]{Exposición\\ (\%)} \\}
+\newcommand{\CA}{\operatorname{CA}}
+\newcommand{\CB}{\operatorname{CB}}
+\newcommand{\EMA}{\operatorname{EMA}}
+\newcommand{\SMA}{\operatorname{SMA}}
+\newcommand{\RMA}{\operatorname{RMA}}
+% Captura de pantalla propia: se incluye si el archivo existe
+\newcommand{\captura}[3]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{capturas/#1}{\includegraphics[width=0.97\linewidth]{capturas/#1}}%
+  {\fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\textit{Captura pendiente:} \texttt{\detokenize{#1}}}}}
+  \caption{#2}\label{#3}\end{figure}}
+
+\begin{document}
+
+% ==================================================================
+% PORTADA
+% ==================================================================
+\begin{titlepage}
+\centering
+\vspace*{1cm}
+{\large \institucion\par}
+\vspace{0.4cm}
+{\large Diplomado en Finanzas Bursátiles Cuantitativas con Python\par}
+{\normalsize Módulo VI: Indicadores técnicos y estrategias de inversión\par}
+\vspace{2.2cm}
+{\color{vino}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.5cm}
+{\LARGE\bfseries Terminal Quant\par}
+\vspace{0.3cm}
+{\Large Sistema modular de indicadores técnicos, señales Long-Only\\ y backtesting con despliegue automatizado\par}
+\vspace{0.5cm}
+{\color{vino}\rule{\linewidth}{1.2pt}\par}
+\vspace{1.6cm}
+{\large Reporte Técnico del Proyecto Final\par}
+\vspace{2cm}
+\begin{tabular}{rl}
+\textbf{Autor:} & \autor \\
+\textbf{Docente:} & \docente \\
+\textbf{Modalidad:} & Individual \\
+\textbf{Fecha:} & \fecha \\
+\end{tabular}
+\vfill
+\begin{tabular}{rl}
+\textbf{Repositorio:} & \url{\urlrepo} \\
+\textbf{Aplicación:} & \linkapp \\
+\end{tabular}
+\vspace{0.8cm}
+
+{\footnotesize Documento de uso exclusivamente académico. Las señales y los resultados históricos presentados no constituyen recomendación de inversión.\par}
+\end{titlepage}
+
+% ==================================================================
+% RESUMEN E ÍNDICES
+% ==================================================================
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen}
+Este reporte documenta el desarrollo de \emph{Terminal Quant}, un sistema en Python que calcula ocho indicadores técnicos, genera señales con 27 estrategias Long-Only y evalúa su desempeño histórico frente a la estrategia pasiva \emph{Buy \& Hold}. El sistema parte del repositorio desarrollado en clase y se extiende con una cesta de emisoras de la Bolsa Mexicana de Valores (BMV), métricas adicionales, un costo opcional por operación, rangos de fechas reproducibles y pruebas automatizadas. Un flujo de integración y despliegue continuos (GitHub Actions) ejecuta un escáner de mercado cada día hábil y la terminal interactiva se publica en Streamlit Cloud.
+
+El caso práctico evalúa tres estrategias sobre el ETF NAFTRAC (MXN) entre el 29/11/2024 y el 27/11/2026. En ese tramo alcista, \emph{Buy \& Hold} obtuvo un retorno total de 39.70\,\% con un Sharpe de 1.22; solo 3 de las 27 estrategias lo superaron en Sharpe. El contraste con WALMEX en las mismas fechas (\emph{Buy \& Hold}: $-4.38$\,\%) y el análisis de costos muestran que los resultados dependen del régimen de mercado, de la frecuencia de operación, del estado inicial de las señales y de la calidad de los datos, lo que exige cautela ante el sobreajuste.
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+% ==================================================================
+\section{Introducción}
+% ==================================================================
+\subsection{Planteamiento}
+Las series de precios financieros combinan una tendencia de fondo con un componente aleatorio de alta frecuencia. Los indicadores técnicos funcionan como filtros que intentan separar ambos componentes y traducirlos en reglas objetivas de entrada y salida. Sin una validación histórica rigurosa, sin embargo, una regla atractiva en el papel puede resultar inferior a simplemente comprar y mantener el activo. El proyecto responde a esa necesidad: construir una herramienta que calcule los indicadores, genere las señales de forma reproducible, las someta a \emph{backtesting} y opere de forma automatizada en la nube.
+
+\subsection{Objetivos}
+\textbf{Objetivo general.} Implementar, documentar y desplegar un sistema modular de análisis técnico y \emph{backtesting} Long-Only, y evaluar críticamente su desempeño con datos reales del mercado mexicano.
+
+\textbf{Objetivos específicos (cuantitativos).}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Implementar 8 indicadores técnicos de las cuatro dimensiones (tendencia, momentum, volatilidad y volumen) y 27 estrategias Long-Only, verificados con 15 pruebas automatizadas.
+\item Ampliar la cesta de 8 activos de clase a 13, incorporando 4 emisoras de la BMV y el ETF NAFTRAC, cotizados en pesos mexicanos (MXN).
+\item Automatizar un escáner que audite los 13 activos de lunes a viernes a las 22:00 UTC y registre su diagnóstico en \cod{data/}.
+\item Evaluar al menos dos estrategias frente a \emph{Buy \& Hold} con cuatro métricas (retorno total, volatilidad anualizada, máximo \emph{drawdown} y Sharpe), en un periodo y una divisa definidos, y medir el efecto de un costo de 10 puntos base por operación.
+\end{enumerate}
+
+\subsection{Alcance y entregables}
+El sistema se distribuye en tres entregables: (i) un repositorio público en GitHub (\url{\urlrepo}) con el código, los datos del escáner y los \emph{workflows}; (ii) la aplicación web publicada en Streamlit Cloud (\linkapp); y (iii) el presente reporte. El código parte del repositorio de clase del \docente\ (\url{\urlbase}); la sección~\ref{sec:aportaciones} detalla las aportaciones propias.
+
+% ==================================================================
+\section{Fundamento teórico y formulación matemática}
+% ==================================================================
+\subsection{Notación}
+Para cada sesión $t = 1,\dots,T$ se dispone del vector OHLCV: apertura $O_t$, máximo $H_t$, mínimo $L_t$, cierre $C_t$ y volumen $V_t$. Los precios son ajustados por dividendos y \emph{splits} (la función \cod{yf.download} usa \cod{auto\_adjust=True} por defecto). Se definen dos operadores de suavizado exponencial, ambos inicializados con la primera observación disponible, que es como los calcula \cod{pandas} con \cod{adjust=False}:
+\begin{align}
+\EMA_n(x)_t &= \alpha\,x_t + (1-\alpha)\,\EMA_n(x)_{t-1}, & \alpha &= \frac{2}{n+1}, & \EMA_n(x)_1 &= x_1, \label{eq:ema}\\
+\RMA_n(x)_t &= \tfrac{1}{n}\,x_t + \left(1-\tfrac{1}{n}\right)\RMA_n(x)_{t-1}, & \alpha &= \frac{1}{n} \ \text{(suavizado de Wilder)}, & \RMA_n(x)_1 &= x_1. \label{eq:rma}
+\end{align}
+Para expresar las reglas de las estrategias se usan los eventos de cruce alcista y bajista entre dos series $X$ y $Y$:
+\begin{equation}
+\CA(X,Y)_t \equiv X_t > Y_t \;\wedge\; X_{t-1} \le Y_{t-1}, \qquad
+\CB(X,Y)_t \equiv X_t < Y_t \;\wedge\; X_{t-1} \ge Y_{t-1}. \label{eq:cruces}
+\end{equation}
+
+\subsection{Taxonomía de los indicadores}
+Los indicadores se agrupan en cuatro dimensiones funcionales. Combinar indicadores de una misma dimensión duplica la información y el error; la confirmación útil proviene de dimensiones distintas.
+
+\begin{table}[H]\centering\small
+\caption{Clasificación de los 8 indicadores implementados en \cod{src/indicators.py}}\label{tab:taxonomia}
+\begin{tabularx}{\linewidth}{@{}l l X X@{}}
+\toprule
+\textbf{Dimensión} & \textbf{Indicador} & \textbf{Qué mide} & \textbf{Régimen favorable} \\
+\midrule
+Tendencia & SMA / EMA & Dirección suavizada del precio & Tendencias sostenidas \\
+Tendencia & MACD & Diferencia entre dos EMA (impulso de la tendencia) & Tendencias con correcciones \\
+Tendencia & ADX / DMI & ADX: fuerza de la tendencia; $\pm$DI: dirección & Filtro entre tendencia y lateralidad \\
+Tendencia & Parabolic SAR & Nivel de \emph{stop} dinámico que acelera con la tendencia & Tendencias fuertes \\
+Momentum & RSI & Fuerza relativa de alzas contra bajas (0--100) & Mercados laterales o de reversión \\
+Momentum & Estocástico & Posición del cierre dentro del rango reciente (0--100) & Mercados laterales \\
+Volatilidad & Bandas de Bollinger & Dispersión del precio alrededor de su media & Expansión y contracción de rangos \\
+Volumen & OBV & Flujo acumulado de volumen con el signo del cambio de precio & Confirmación de movimientos \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Indicadores de tendencia}
+\paragraph{Medias móviles simple y exponencial.} Con ventana $n$:
+\begin{equation}
+\SMA_n(C)_t = \frac{1}{n}\sum_{i=0}^{n-1} C_{t-i}, \qquad \EMA_n(C)_t \text{ según } \eqref{eq:ema}.
+\end{equation}
+Parámetros por defecto: rápida $n=20$ y lenta $n=50$ (barra lateral de la terminal). La SMA pondera por igual las $n$ observaciones, por lo que reacciona con rezago; la EMA da más peso a los cierres recientes y reacciona antes, a costa de más señales falsas. \emph{Limitación:} en mercados laterales ambas generan cruces repetidos que entran tarde y salen tarde (\emph{whipsaws}); su valor se concentra en tendencias sostenidas.
+
+\paragraph{MACD.} Con parámetros $(12, 26, 9)$:
+\begin{equation}
+\mathrm{MACD}_t = \EMA_{12}(C)_t - \EMA_{26}(C)_t,\qquad \mathrm{Se\tilde{n}al}_t = \EMA_{9}(\mathrm{MACD})_t,\qquad \mathrm{Hist}_t = \mathrm{MACD}_t - \mathrm{Se\tilde{n}al}_t.
+\end{equation}
+Un MACD positivo indica que la media corta está por encima de la larga; el histograma mide la aceleración de esa diferencia. \emph{Limitación:} al derivar de medias móviles hereda su rezago y no tiene límites fijos, por lo que sus niveles no son comparables entre activos con precios distintos.
+
+\paragraph{ADX y DMI (Wilder).} Con $n=14$ y el suavizado de Wilder \eqref{eq:rma}:
+\begin{align}
+TR_t &= \max\{H_t - L_t,\ |H_t - C_{t-1}|,\ |L_t - C_{t-1}|\},\\
+u_t &= H_t - H_{t-1},\qquad d_t = L_{t-1} - L_t,\\
+{+DM}_t &= \begin{cases} u_t & \text{si } u_t > d_t \text{ y } u_t > 0\\ 0 & \text{en otro caso}\end{cases},\qquad
+{-DM}_t = \begin{cases} d_t & \text{si } d_t > u_t \text{ y } d_t > 0\\ 0 & \text{en otro caso}\end{cases},\\
+{+DI}_t &= 100\,\frac{\RMA_n(+DM)_t}{\RMA_n(TR)_t},\qquad {-DI}_t = 100\,\frac{\RMA_n(-DM)_t}{\RMA_n(TR)_t},\\
+DX_t &= 100\,\frac{|{+DI}_t - {-DI}_t|}{{+DI}_t + {-DI}_t},\qquad ADX_t = \RMA_n(DX)_t.
+\end{align}
+El ADX mide la \emph{fuerza} de la tendencia, no su dirección: un ADX alto es compatible con una tendencia alcista o bajista. La dirección la aporta la comparación entre $+DI$ y $-DI$. El umbral usado en las estrategias es 25. \emph{Limitación:} por su doble suavizado reacciona con retraso y puede seguir alto cuando la tendencia ya se agotó.
+
+\paragraph{Parabolic SAR.} Con paso $s = 0.02$ y factor máximo $AF_{\max} = 0.20$, el sistema mantiene un estado de tendencia, un punto extremo $EP$ y un factor de aceleración $AF$:
+\begin{equation}
+SAR_t = SAR_{t-1} + AF_{t-1}\,(EP_{t-1} - SAR_{t-1}).
+\end{equation}
+En tendencia alcista el SAR se limita a $SAR_t \le \min(L_{t-1}, L_{t-2})$. Si $L_t < SAR_t$ la tendencia se invierte: $SAR_t = EP_{t-1}$, $EP_t = L_t$ y $AF_t = s$. En caso contrario, si $H_t > EP_{t-1}$ se actualiza $EP_t = H_t$ y $AF_t = \min(AF_{\max},\ AF_{t-1} + s)$; si no, $EP$ y $AF$ se mantienen. La tendencia bajista es simétrica (con el $\max$ de los dos máximos previos). La implementación inicia con $SAR_1 = L_1$, $EP_1 = H_1$, $AF_1 = s$ y tendencia alcista. \emph{Limitación:} siempre está ``dentro'' del mercado (alcista o bajista), por lo que en rangos laterales se invierte con frecuencia; además, al depender de toda la trayectoria desde la primera sesión, una diferencia mínima en los datos puede cambiar su recorrido (sección~\ref{sec:reproducibilidad}).
+
+\subsection{Indicadores de momentum}
+\paragraph{RSI (Wilder).} Con $n=14$:
+\begin{align}
+\Delta_t &= C_t - C_{t-1},\qquad U_t = \max(\Delta_t, 0),\qquad D_t = \max(-\Delta_t, 0),\\
+RS_t &= \frac{\RMA_n(U)_t}{\RMA_n(D)_t},\qquad RSI_t = 100 - \frac{100}{1 + RS_t}.
+\end{align}
+Adicionalmente se calcula $\SMA_9(RSI)$ como línea de señal. Lecturas superiores a 70 indican sobrecompra y menores a 30 sobreventa. Estas zonas describen la velocidad reciente del movimiento, \emph{no garantizan} una reversión: en tendencias fuertes el RSI puede permanecer por encima de 70 durante semanas.
+
+\paragraph{Oscilador estocástico.} Con $n=14$ y $m=3$ (versión rápida, sin suavizar $\%K$):
+\begin{equation}
+\%K_t = 100\,\frac{C_t - \min_{0\le i<n} L_{t-i}}{\max_{0\le i<n} H_{t-i} - \min_{0\le i<n} L_{t-i}},\qquad \%D_t = \SMA_m(\%K)_t.
+\end{equation}
+Valores mayores a 80 indican que el cierre está cerca del máximo del rango reciente y menores a 20 cerca del mínimo. \emph{Limitación:} en tendencias sostenidas se ``satura'' en un extremo y sus cruces $\%K/\%D$ son muy frecuentes, lo que eleva la rotación.
+
+\subsection{Indicador de volatilidad: Bandas de Bollinger}
+Con $n=20$ y $k=2$:
+\begin{align}
+MB_t &= \SMA_n(C)_t, \qquad \sigma_t = \sqrt{\frac{1}{n}\sum_{i=0}^{n-1}\left(C_{t-i} - MB_t\right)^2},\\
+UB_t &= MB_t + k\,\sigma_t,\qquad LB_t = MB_t - k\,\sigma_t,\qquad
+BW_t = \frac{UB_t - LB_t}{MB_t},\qquad \%B_t = \frac{C_t - LB_t}{UB_t - LB_t}.
+\end{align}
+La implementación usa la desviación estándar poblacional (divisor $n$). Un ancho de banda $BW$ bajo (estrangulamiento o \emph{squeeze}) señala compresión de volatilidad que suele preceder a un movimiento amplio, pero el indicador no anticipa su dirección. \emph{Limitación:} en tendencias fuertes el precio ``camina'' sobre una banda, por lo que vender al tocar la banda superior resulta prematuro.
+
+\subsection{Indicador de volumen: On-Balance Volume}
+\begin{equation}
+OBV_t = \sum_{s \le t} \operatorname{sign}(C_s - C_{s-1})\,V_s,\qquad \operatorname{sign}(\cdot) = 0 \text{ en la primera sesión}.
+\end{equation}
+Se calculan además $\SMA_{20}(OBV)$, $\EMA_{10}(OBV)$ y $\SMA_{30}(OBV)$ como líneas de señal. Un OBV creciente indica que el volumen acompaña a las alzas. \emph{Limitación:} el nivel del OBV depende de la fecha de inicio y es sensible a la calidad del volumen reportado (sección~\ref{sec:limitaciones}).
+
+\subsection{Verificación numérica del suavizado}
+Con la serie del material de clase $C = (10, 11, 12, 14, 13, 15)$ y $n = 3$ ($\alpha = 0.5$), la Tabla~\ref{tab:verificacion} compara la SMA, la EMA tal como la calcula el código (semilla $= C_1$) y la EMA del material de clase (semilla $=\SMA_3$ en $t=3$). La diferencia entre ambas EMA se reduce a la mitad en cada sesión, es decir, en un factor $(1-\alpha)$: de 0.25 en $t=3$ a 0.03125 en $t=6$. Las pruebas automatizadas verifican exactamente estos valores de la SMA y la recursión de la EMA.
+
+\begin{table}[H]\centering\small
+\caption{Verificación de la SMA y la EMA de 3 periodos (ejemplo de clase)}\label{tab:verificacion}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$t$ & 1 & 2 & 3 & 4 & 5 & 6\\
+\midrule
+$C_t$ & 10 & 11 & 12 & 14 & 13 & 15\\
+$\SMA_3$ & -- & -- & 11 & 12.3333 & 13 & 14\\
+$\EMA_3$ código (semilla $C_1$) & 10 & 10.5 & 11.25 & 12.625 & 12.8125 & 13.90625\\
+$\EMA_3$ clase (semilla $\SMA_3$) & -- & -- & 11 & 12.5 & 12.75 & 13.875\\
+Diferencia entre ambas EMA & -- & -- & 0.25 & 0.125 & 0.0625 & 0.03125\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Como el sistema elimina las primeras sesiones con valores faltantes (periodo de calentamiento, sección~\ref{sec:ohlcv}), la semilla aún conserva peso al inicio del \emph{backtest}. En el caso práctico se eliminan 49 sesiones; la Tabla~\ref{tab:semilla} muestra el peso remanente $(1-\alpha)^{49}$ y la vida media $\ln 0.5/\ln(1-\alpha)$ de cada suavizado. La EMA de 50 periodos todavía conserva 14.1\,\% del valor inicial, por lo que sus primeras lecturas dependen parcialmente del punto de partida.
+
+\begin{table}[H]\centering\small
+\caption{Peso de la semilla al terminar un calentamiento de 49 sesiones}\label{tab:semilla}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Suavizado & $\alpha$ & Vida media (sesiones) & Peso de la semilla \\
+\midrule
+EMA 20 & 0.0952 & 6.9 & 0.7\,\% \\
+EMA 50 & 0.0392 & 17.3 & 14.1\,\% \\
+EMA 12 (MACD) & 0.1538 & 4.1 & 0.0\,\% \\
+EMA 26 (MACD) & 0.0741 & 9.0 & 2.3\,\% \\
+Wilder 14 (RSI, ADX) & 0.0714 & 9.4 & 2.6\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Impacto de modificar los parámetros}
+Todos los parámetros se pueden ajustar en la barra lateral de la terminal. La Tabla~\ref{tab:sensibilidad} cuantifica su efecto en NAFTRAC.MX (29/11/2024--27/11/2026): ventanas más cortas o umbrales más estrechos multiplican las señales y la rotación.
+
+\begin{table}[H]\centering\small
+\caption{Efecto de modificar parámetros (NAFTRAC.MX, 29/11/2024--27/11/2026)}\label{tab:sensibilidad}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Parámetro & Valor por defecto & Valor alternativo \\
+\midrule
+Medias (rápida, lenta) en MM\_E4 & (20, 50): 2 entradas, retorno 2.39\,\%, exposición 17.1\,\% & (10, 30): 8 entradas, retorno 24.86\,\%, exposición 70.4\,\%$^{*}$ \\
+Desviaciones de Bollinger $k$ & $k=2$: 12.2\,\% de cierres fuera de las bandas & $k=2.5$: 2.0\,\% de cierres fuera \\
+Periodos del RSI & $n=14$: 7.8\,\% de sesiones en zona extrema ($>70$ o $<30$) & $n=7$: 23.8\,\% de sesiones en zona extrema \\
+$\%K$ del estocástico & $n=14$: 96 cruces alcistas $\%K/\%D$ & $n=5$: 100 cruces alcistas \\
+\bottomrule
+\end{tabularx}
+{\footnotesize $^{*}$ Con ventanas más cortas el calentamiento es menor (470 sesiones evaluadas en lugar de 450).\par}
+\end{table}
+
+\subsection{Métricas de desempeño}\label{sec:metricas}
+Sea $P_t \in \{0, 1\}$ la posición generada por una estrategia al cierre de $t$ y $p_t = P_{t-1}$ la posición efectivamente ejecutada. Con $r^{m}_t = C_t/C_{t-1} - 1$ el rendimiento del activo y $c$ el costo por operación (en puntos base divididos entre $10\,000$; por defecto $c = 0$):
+\begin{align}
+r_t &= p_t\, r^{m}_t - c\,|p_t - p_{t-1}|, \qquad W_t = \prod_{\tau \le t} (1 + r_\tau),\quad W_0 = 1,\\
+\text{Retorno total} &= (W_T - 1)\times 100,\\
+\text{Volatilidad anualizada} &= s(r)\,\sqrt{N}\times 100,\\
+\text{Ratio de Sharpe} &= \frac{\bar{r}}{s(r)}\,\sqrt{N}\qquad (r_f = 0),\\
+\text{Máximo drawdown} &= \min_{t}\ \frac{W_t - \max_{\tau \le t} W_\tau}{\max_{\tau \le t} W_\tau}\times 100,
+\end{align}
+donde $\bar r$ y $s(r)$ son la media y la desviación estándar muestral (divisor $n-1$) de los rendimientos diarios, y $N$ es el número de sesiones por año: 252 para acciones y ETFs y 365 para criptoactivos. \emph{Buy \& Hold} corresponde a $p_t = 1$ en todas las sesiones. El sistema reporta además el número de \textbf{operaciones} (entradas, $P_t - P_{t-1} = 1$) y la \textbf{exposición} (porcentaje de sesiones con $p_t = 1$).
+
+% ==================================================================
+\section{Arquitectura del software}
+% ==================================================================
+\subsection{Estructura modular}
+El sistema separa la lógica cuantitativa de la interfaz. La Tabla~\ref{tab:archivos} resume la responsabilidad de cada archivo.
+
+\begin{table}[H]\centering\small
+\caption{Responsabilidad de cada componente del repositorio}\label{tab:archivos}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Archivo & Responsabilidad \\
+\midrule
+\cod{src/config.py} & Cesta de 13 activos, divisa por ticker (MXN para \cod{.MX}) y sesiones por año (252 o 365). \\
+\cod{src/indicators.py} & Ocho funciones \cod{calcular\_*} que agregan columnas de indicadores al DataFrame OHLCV. \\
+\cod{src/strategies.py} & Función \cod{generar\_posicion} y nueve funciones \cod{estrategias\_*} que producen 27 columnas \cod{Pos\_*}. \\
+\cod{src/backtester.py} & Rendimientos con \cod{shift(1)}, costo opcional, curvas de capital y métricas. \\
+\cod{src/pipeline.py} & Flujo compartido descarga $\to$ indicadores $\to$ estrategias, usado por la terminal y por el caso práctico. \\
+\cod{src/scanner.py} & Escáner de los 13 activos: diagnóstico por familia y Mandato Global Sugerido. \\
+\cod{app.py} & Terminal web en Streamlit: barra lateral de parámetros y tres pestañas. \\
+\cod{data/} & \cod{latest\_market\_scan.json} (último corte) y \cod{signals\_log.csv} (bitácora histórica). \\
+\cod{tests/} & 15 pruebas automatizadas de fórmulas, señales, \emph{backtester} y flujo completo. \\
+\cod{.github/workflows/} & \cod{scanner.yml} (escaneo programado) y \cod{tests.yml} (pruebas en cada \emph{push}). \\
+\cod{requirements.txt} & Dependencias con versiones exactas (\cod{==}). \\
+\cod{reporte/} & Script del caso práctico, datos fijos, resultados, figuras y fuente de este reporte. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Flujo de datos dual}
+El sistema opera con dos flujos independientes (Figura~\ref{fig:arquitectura}):
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Escáner programado.} GitHub Actions ejecuta \cod{src/scanner.py}, que descarga seis meses de datos de cada activo, calcula los indicadores y escribe el diagnóstico en dos archivos de la carpeta \cod{data/}: \cod{latest\_market\_scan.json}, que se sobrescribe en cada corrida, y \cod{signals\_log.csv}, que se anexa con columnas fijas y la fecha del escaneo. El \emph{bot} confirma los cambios en el repositorio.
+\item \textbf{Análisis interactivo.} \cod{app.py} lee el JSON del escáner para los indicadores clave de la primera pestaña y, por separado, descarga el histórico del activo elegido con \cod{src/pipeline.py}. La descarga y el cálculo se guardan en caché (\cod{@st.cache\_data}, vigencia de una hora), de modo que cambiar de pestaña o de estrategia no repite la descarga.
+\end{enumerate}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[
+  caja/.style={draw=carbon, rounded corners=2pt, fill=gris, align=center, font=\footnotesize, minimum height=0.9cm, text width=3.1cm},
+  dato/.style={draw=vino, fill=white, align=center, font=\footnotesize, minimum height=0.8cm, text width=3.1cm},
+  flecha/.style={-{Stealth[length=2mm]}, thick, color=carbon}]
+\node[dato] (yahoo) {Yahoo Finance\\ (OHLCV ajustado)};
+\node[caja, right=1.2cm of yahoo, yshift=1.4cm] (scanner) {\cod{src/scanner.py}\\ GitHub Actions L--V 22:00 UTC};
+\node[dato, right=1.2cm of scanner] (data) {\cod{data/*.json}, \cod{*.csv}};
+\node[caja, right=1.2cm of yahoo, yshift=-1.4cm] (pipeline) {\cod{src/pipeline.py}\\ caché de 1 hora};
+\node[caja, right=1.2cm of pipeline] (motor) {\cod{indicators.py}\\ \cod{strategies.py}\\ \cod{backtester.py}};
+\node[caja, right=1.2cm of data, yshift=-1.4cm, text width=2.6cm, fill=vino!10] (app) {\cod{app.py}\\ Streamlit\\ 3 pestañas};
+\node[dato, above=0.6cm of scanner, text width=2.8cm] (config) {\cod{src/config.py}\\ cesta y divisas};
+\draw[flecha] (yahoo) |- (scanner);
+\draw[flecha] (yahoo) |- (pipeline);
+\draw[flecha] (scanner) -- (data);
+\draw[flecha] (pipeline) -- (motor);
+\draw[flecha] (data) -| node[pos=0.25,above,font=\scriptsize]{KPI pestaña 1} (app);
+\draw[flecha] (motor) -| node[pos=0.25,below,font=\scriptsize]{pestañas 1--3} (app);
+\draw[flecha, dashed] (config) -- (scanner);
+\draw[flecha, dashed] (config) -| (app);
+\end{tikzpicture}
+\caption{Arquitectura y flujo de datos dual del sistema}\label{fig:arquitectura}
+\end{figure}
+
+\subsection{Tratamiento de los datos OHLCV}\label{sec:ohlcv}
+La función \cod{descargar\_ohlcv} obtiene los datos por periodo relativo (6 meses a 4 años) o por un rango de fechas fijo; como el parámetro \cod{end} de \cod{yfinance} no es inclusivo, se le suma un día. Las versiones recientes de \cod{yfinance} devuelven columnas jerárquicas (\cod{MultiIndex}), que se aplanan, y cada columna se convierte a numérica con \cod{pd.to\_numeric(errors='coerce')}. Después de calcular los indicadores, \cod{dropna} elimina todas las sesiones con algún valor faltante. La restricción que domina es la SMA de 50 periodos, que necesita 49 sesiones previas: el \emph{backtest} comienza, por tanto, unas diez semanas después de la fecha de inicio de la descarga. En el escáner, que descarga seis meses, quedan cerca de 80 sesiones útiles por activo (79 de 128 en NAFTRAC.MX y AAPL al 28/11/2026; 136 de 185 en BTC-USD, que cotiza todos los días).
+
+\subsection{Terminal web}
+La barra lateral permite elegir uno de los 13 activos o escribir cualquier ticker de Yahoo Finance, fijar un periodo relativo o un rango de fechas, ajustar los parámetros de los ocho indicadores y seleccionar las capas del gráfico. La vista principal se organiza en tres pestañas:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Análisis Gráfico:} indicadores clave del último escaneo (cierre en su divisa, RSI, ADX, MACD y Mandato) y gráfico de velas con superposiciones y osciladores.
+\item \textbf{Desglose Técnico:} matriz con el estado actual (largo o efectivo) de las 24 estrategias individuales y las 3 de confluencia, con sus lecturas clave.
+\item \textbf{Evaluación y Backtesting:} selector de familia y estrategia, costo por operación, tabla de métricas con la divisa, el periodo y los supuestos, gráfico sincronizado de entradas y salidas, y una comparativa de varias estrategias contra \emph{Buy \& Hold}.
+\end{enumerate}
+
+\subsection{Pruebas automatizadas}
+El archivo \cod{tests/test\_sistema.py} contiene 15 pruebas que verifican, entre otros puntos, los valores de la SMA del ejemplo de clase, la recursión de la EMA, el orden de las Bandas de Bollinger, que RSI, estocástico y ADX permanezcan en $[0, 100]$, la identidad del MACD, el OBV con un ejemplo calculado a mano, la generación de posiciones, la ausencia de sesgo de anticipación, que el costo reduzca el rendimiento, el retorno y el \emph{drawdown} de \emph{Buy \& Hold}, y que el flujo completo genere 27 estrategias sin valores faltantes.
+
+% ==================================================================
+\section{Lógica algorítmica de señales y estrategias}
+% ==================================================================
+\subsection{Codificación de señales y estado de posición}
+La función \cod{generar\_posicion} traduce eventos en estados en tres pasos:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Codificación discreta.} Se crea una serie vacía y se asigna $+1$ en las sesiones que cumplen la condición de compra, $-1$ en las de venta y $0$ en las neutrales. Si dos condiciones coinciden en la misma sesión prevalece la última asignada (neutral sobre venta y venta sobre compra).
+\item \textbf{De evento a estado.} \cod{ffill()} propaga la última señal hacia adelante: la posición se mantiene hasta que aparece una señal distinta. Las sesiones anteriores a la primera señal quedan en $0$.
+\item \textbf{Long-Only.} El estado $-1$ se reemplaza por $0$: una señal de venta significa salir a efectivo, nunca abrir una posición corta.
+\end{enumerate}
+Esta construcción tiene una consecuencia importante: las estrategias basadas en \emph{cruces} solo entran en el momento del evento. Si al inicio del \emph{backtest} la condición ya se cumplía (por ejemplo, EMA 20 por encima de la EMA 50), la estrategia permanece en efectivo hasta el siguiente cruce. El caso práctico cuantifica este efecto (sección~\ref{sec:caso}).
+
+\subsection{Prevención del sesgo de anticipación}
+La señal de la sesión $t$ se calcula con el cierre de $t$, que no se conoce sino hasta el final de esa sesión. Por ello el \emph{backtester} multiplica el rendimiento de $t$ por la posición de $t-1$ ($p_t = P_{t-1}$, \cod{shift(1)}). Sin este desfase la estrategia ``compraría'' con información del futuro y su desempeño quedaría sobreestimado. Una prueba automatizada verifica que, con posiciones $(1, 0, 1, 1)$ y precios $(100, 110, 99, 108.9)$, los rendimientos de la estrategia sean $(0.10, 0, 0.10)$.
+
+\subsection{Catálogo de estrategias}
+La Tabla~\ref{tab:estrategias} transcribe las reglas exactas de \cod{src/strategies.py}, con los parámetros por defecto de la terminal ($m_r = 20$, $m_l = 50$, Bollinger de 20 periodos, RSI de 14). ``Evento'' indica reglas basadas en cruces \eqref{eq:cruces}; ``estado'' indica condiciones que se evalúan en cada sesión.
+
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{4.95cm} >{\raggedright\arraybackslash}p{1.85cm}@{}}
+\caption{Reglas de entrada y salida de las 27 estrategias Long-Only}\label{tab:estrategias}\\
+\toprule
+Estrategia & Entrada (posición 1) & Salida (posición 0) & Tipo \\
+\midrule
+\endfirsthead
+\toprule
+Estrategia & Entrada (posición 1) & Salida (posición 0) & Tipo \\
+\midrule
+\endhead
+MM\_E1 Precio vs SMA & $\CA(C, \SMA_{50})$ & $\CB(C, \SMA_{50})$ & Evento \\
+MM\_E2 Cruce SMA & $\CA(\SMA_{20}, \SMA_{50})$ & $\CB(\SMA_{20}, \SMA_{50})$ & Evento \\
+MM\_E3 Precio vs EMA & $\CA(C, \EMA_{50})$ & $\CB(C, \EMA_{50})$ & Evento \\
+MM\_E4 Cruce EMA & $\CA(\EMA_{20}, \EMA_{50})$ & $\CB(\EMA_{20}, \EMA_{50})$ & Evento \\
+BB\_E1 Reversión & $\CB(C, LB)$ (cierre perfora la banda inferior) & $\CA(C, UB)$ & Evento \\
+BB\_E2 Breakout & $\CA(C, UB)$ & $\CB(C, MB)$ & Evento \\
+STOCH\_E1 Extremos & $\CA(\%K, 20)$ & $\CB(\%K, 80)$ & Evento \\
+STOCH\_E2 Cruce puro & $\CA(\%K, \%D)$ & $\CB(\%K, \%D)$ & Evento \\
+STOCH\_E3 Filtro institucional & $\CA(\%K, \%D)$ con $\%K_{t-1} < 20$ y $\%D_{t-1} < 20$ & $\CB(\%K, \%D)$ con $\%K_{t-1} > 80$ y $\%D_{t-1} > 80$ & Evento \\
+OBV\_E1 OBV vs SMA & $OBV > \SMA_{20}(OBV)$ & $OBV \le \SMA_{20}(OBV)$ & Estado \\
+OBV\_E2 OBV vs EMA & $OBV > \EMA_{10}(OBV)$ & $OBV \le \EMA_{10}(OBV)$ & Estado \\
+OBV\_E3 Cruce de medias & $\EMA_{10}(OBV) > \SMA_{30}(OBV)$ & $\EMA_{10}(OBV) \le \SMA_{30}(OBV)$ & Estado \\
+OBV\_E4 Filtro dual & $C > \SMA_{20}(C)$ y $OBV > \SMA_{20}(OBV)$ & Cualquier otro caso & Estado \\
+MACD\_E1 Cruce clásico & $\CA(\mathrm{MACD}, \mathrm{Se\tilde{n}al})$ & $\CB(\mathrm{MACD}, \mathrm{Se\tilde{n}al})$ & Evento \\
+MACD\_E2 Cruce cero & $\CA(\mathrm{MACD}, 0)$ & $\CB(\mathrm{MACD}, 0)$ & Evento \\
+MACD\_E3 Inflexión del histograma & $\mathrm{Hist}_t < 0$, $\mathrm{Hist}_t > \mathrm{Hist}_{t-1}$ y $\mathrm{Hist}_{t-1} < \mathrm{Hist}_{t-2}$ & $\mathrm{Hist}_t > 0$, $\mathrm{Hist}_t < \mathrm{Hist}_{t-1}$ y $\mathrm{Hist}_{t-1} \ge \mathrm{Hist}_{t-2}$ & Evento \\
+ADX\_E1 DMI crudo & $\CA({+DI}, {-DI})$ & $\CA({-DI}, {+DI})$ & Evento \\
+ADX\_E2 Filtro integral & ${+DI} > {-DI}$ y $ADX > 25$ & ${-DI} > {+DI}$ y $ADX > 25$, o bien $ADX \le 25$ & Estado \\
+RSI\_E1 Clásica 70/30 & $\CA(RSI, 30)$ & $\CB(RSI, 70)$ & Evento \\
+RSI\_E2 Línea central & $\CA(RSI, 50)$ & $\CB(RSI, 50)$ & Evento \\
+RSI\_E3 Gatillo dinámico & $\CA(RSI, \SMA_9(RSI))$ & $\CB(RSI, \SMA_9(RSI))$ & Evento \\
+RSI\_E4 Extrema 80/20 & $\CA(RSI, 20)$ & $\CB(RSI, 80)$ & Evento \\
+SAR\_E1 Puro & Tendencia SAR alcista & Tendencia SAR bajista & Estado (directo) \\
+SAR\_E2 Filtro EMA & Tendencia SAR alcista y $C > \EMA_{50}$ & Tendencia SAR bajista o $C < \EMA_{50}$ & Estado \\
+CONJ\_E1 Momentum & $\CA(\mathrm{MACD}, \mathrm{Se\tilde{n}al})$, $C > \EMA_{50}$ y $\mathrm{MACD} < 0$ & $\CB(\mathrm{MACD}, \mathrm{Se\tilde{n}al})$, $C < \EMA_{50}$ y $\mathrm{MACD} > 0$ & Evento \\
+CONJ\_E2 Reversión & $C < LB$ y $\CA(RSI, 30)$ & $C > UB$ y $\CB(RSI, 70)$ & Evento \\
+CONJ\_E3 Institucional & $ADX > 25$, $C > \EMA_{50}$, $\CA(\%K, \%D)$ y $\%K_{t-1} < 20$ & $ADX > 25$, $C < \EMA_{50}$, $\CB(\%K, \%D)$ y $\%K_{t-1} > 80$ & Evento \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+Las tres estrategias de confluencia combinan dimensiones distintas: CONJ\_E1 une tendencia (EMA) con impulso (MACD), CONJ\_E2 une volatilidad (Bollinger) con momentum (RSI) y CONJ\_E3 exige fuerza de tendencia (ADX), dirección (EMA) y un gatillo de momentum (estocástico). Al exigir varias condiciones simultáneas generan muy pocas señales.
+
+\subsection{Mandato Global Sugerido del escáner}
+Para cada activo, el escáner emite un diagnóstico por familia y un mandato global. La regla exacta del \textbf{Mandato Global Sugerido} es:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Si las Bandas de Bollinger están en estrangulamiento, es decir, si el ancho de banda actual es menor que el percentil 20 de $BW$ en la ventana analizada, el mandato es \cod{ALERTA: VOLATILIDAD}.
+\item En caso contrario se usa el cruce de $\EMA_{20}$ y $\EMA_{50}$ en las dos últimas sesiones: cruce alcista $\to$ \cod{Entrar Largo}; cruce bajista $\to$ \cod{Liquidar a Cash}; $\EMA_{20} > \EMA_{50}$ sin cruce $\to$ \cod{Hold Largo}; $\EMA_{20} \le \EMA_{50}$ sin cruce $\to$ \cod{Mantener Cash}.
+\end{enumerate}
+Los diagnósticos por familia siguen umbrales fijos; por ejemplo, el RSI se clasifica como sobreventa ($<30$, \cod{COMPRAR}), desgaste bajista (30--45), zona neutral (45--55), tendencia alcista (55--70) o sobrecompra ($>70$, \cod{LIQUIDAR A CASH}), y el ADX distingue tendencia ($>25$, con dirección según $\pm DI$) de consolidación horizontal ($\le 25$). Estos diagnósticos son descriptivos: no se someten a \emph{backtesting}.
+
+% ==================================================================
+\section{Control de versiones, automatización y despliegue}
+% ==================================================================
+\subsection{Buenas prácticas en Git y GitHub}
+El repositorio público se organiza con la estructura mínima solicitada. El archivo \cod{.gitignore} excluye entornos virtuales (\cod{venv/}, \cod{env/}, \cod{.venv}), cachés de Python (\cod{\_\_pycache\_\_/}, \cod{.pytest\_cache/}) y secretos de Streamlit (\cod{.streamlit/secrets.toml}). El archivo \cod{requirements.txt} fija versiones exactas (pandas 3.0.5, numpy 2.5.3, yfinance 1.8.0, streamlit 1.67.0 y plotly 7.2.0) para que el despliegue sea reproducible. El historial conserva primero el código base de clase y después cada aportación propia en un \emph{commit} independiente con mensaje descriptivo, lo que permite distinguir el código heredado del desarrollado en el proyecto.
+
+\subsection{Integración y entrega continuas con GitHub Actions}
+\paragraph{Escáner programado (\cod{scanner.yml}).} Se ejecuta con la expresión \cod{cron} \cod{'0 22 * * 1-5'}, es decir, de lunes a viernes a las 22:00 UTC (16:00 en el centro de México), después del cierre de la BMV y de los mercados de Estados Unidos; también puede lanzarse manualmente (\cod{workflow\_dispatch}). El \emph{workflow} clona el repositorio, instala Python 3.12 y las dependencias, ejecuta \cod{python src/scanner.py} y, solo si los archivos de \cod{data/} cambiaron, hace \emph{commit} y \emph{push} con el mensaje ``Actualización automática de señales de mercado [skip ci]''. El permiso \cod{contents: write} declarado en el \emph{workflow} autoriza al \emph{bot} a escribir en el repositorio.
+
+\paragraph{Pruebas (\cod{tests.yml}).} En cada \emph{push} a \cod{main} y en cada \emph{pull request} se instalan las dependencias y se ejecutan las 15 pruebas con \cod{pytest}. Un cambio que altere una fórmula o la lógica de las posiciones se detecta antes de llegar a la aplicación.
+
+\subsection{Despliegue en Streamlit Cloud}
+La aplicación se publica desde el repositorio de GitHub en Streamlit Community Cloud, con \cod{app.py} como archivo principal y Python 3.12. Cada \emph{push} a la rama \cod{main} actualiza la aplicación automáticamente, incluidos los \emph{commits} diarios del escáner, que refrescan los indicadores clave de la primera pestaña.
+
+\subsection{Evidencia del sistema en producción}
+Las siguientes capturas son propias y corresponden al repositorio público y a la aplicación desplegada.
+
+\captura{github_repositorio.png}{Estructura del repositorio público en GitHub}{fig:repo}
+\captura{github_actions.png}{Ejecuciones exitosas de los \emph{workflows} en GitHub Actions}{fig:actions}
+\captura{app_tab1.png}{Pestaña 1 de la terminal: Análisis Gráfico}{fig:tab1}
+\captura{app_tab2.png}{Pestaña 2 de la terminal: Desglose Técnico}{fig:tab2}
+\captura{app_tab3.png}{Pestaña 3 de la terminal: Evaluación y Backtesting (NAFTRAC.MX, rango fijo del caso práctico)}{fig:tab3}
+
+% ==================================================================
+\section{Caso práctico de backtesting}\label{sec:caso}
+% ==================================================================
+\subsection{Diseño del experimento}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Activo:} NAFTRAC.MX, ETF que replica al Índice de Precios y Cotizaciones de la BMV, incorporado a la cesta en este proyecto. Divisa: \textbf{pesos mexicanos (MXN)}.
+\item \textbf{Periodo:} rango fijo del 29/11/2024 al 27/11/2026 (499 sesiones descargadas). Tras el calentamiento de 49 sesiones, el \emph{backtest} cubre del 12/02/2025 al 27/11/2026 (450 sesiones); el cierre ajustado pasó de 51.08 a 71.36 MXN.
+\item \textbf{Parámetros:} valores por defecto de la terminal; Sharpe con $r_f = 0$ y 252 sesiones por año; costo de 0 y de 10 puntos base por operación.
+\item \textbf{Estrategias:} se eligieron \emph{antes} de observar los resultados, por representar tres comportamientos distintos: MM\_E4 (cruce EMA 20/50, el seguidor de tendencia estándar visto en clase), CONJ\_E1 (confluencia de tendencia e impulso) y STOCH\_E2 (oscilador de alta rotación). El Anexo~\ref{anexo:completo} presenta las 27 estrategias.
+\item \textbf{Reproducibilidad:} las cifras provienen de \cod{python -m reporte.caso\_practico}, que usa el mismo flujo que la terminal (\cod{src/pipeline.py}) sobre una copia de los datos guardada en \cod{reporte/datos/} el 28/11/2026. El mismo rango puede consultarse en la terminal con la opción ``Rango de fechas fijo''.
+\end{itemize}
+
+\subsection{Resultados en NAFTRAC.MX}
+\begin{table}[H]\centering\small
+\caption{NAFTRAC.MX, 12/02/2025--27/11/2026, MXN, sin costos}\label{tab:caso_naftrac}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\encabezadometricas
+\midrule
+\tablainput{tablas/naftrac_2a_0bps.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.93\linewidth]{figuras/curvas_naftrac_2a.png}
+\caption{Evolución del capital (base 1.0, MXN) de las tres estrategias frente a \emph{Buy \& Hold} en NAFTRAC.MX}\label{fig:curvas_naftrac}
+\end{figure}
+
+\textbf{Buy \& Hold.} En un tramo claramente alcista, mantener el ETF rindió $+39.70$\,\% en MXN, con una volatilidad anualizada de 16.54\,\% y un máximo \emph{drawdown} de $-10.50$\,\%, registrado entre el 11/02/2026 y el 20/03/2026. Su Sharpe de 1.22 es la referencia que una estrategia activa debe superar.
+
+\textbf{MM\_E4 (cruce EMA 20/50).} Obtuvo apenas $+2.39$\,\% con 2 entradas y una exposición de 17.1\,\%. Su volatilidad (6.62\,\%) y su \emph{drawdown} ($-5.92$\,\%) son los más bajos, pero solo porque pasó el 82.9\,\% del tiempo en efectivo. La Figura~\ref{fig:cruce_ema} explica el resultado: la EMA 20 estuvo por encima de la EMA 50 en el 78.2\,\% de las sesiones, pero el sistema solo compra en el \emph{evento} de cruce. Como la EMA 20 ya estaba por encima de la EMA 50 al iniciar el \emph{backtest}, el primer cruce alcista no ocurrió sino hasta el 02/04/2026 (una fila de relleno de un feriado; véase la sección~\ref{sec:limitaciones}), después del cruce bajista del 19/03/2026 que acompañó a la corrección de marzo. La estrategia no falló en identificar la tendencia: la regla de entrada basada en eventos le impidió participar en ella. El rezago también se observa en la salida: su peor caída ($-5.92$\,\%, del 27/05/2026 al 09/06/2026) ocurrió justo antes del cruce bajista del 09/06/2026, que la llevó a efectivo; volvió a entrar el 14/10/2026.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.93\linewidth]{figuras/cruce_ema_naftrac_2a.png}
+\caption{NAFTRAC.MX: estado alcista de las EMA (verde) frente a los periodos invertidos de MM\_E4 (vino)}\label{fig:cruce_ema}
+\end{figure}
+
+\textbf{CONJ\_E1 (confluencia de momentum).} Rindió $+42.25$\,\%, 2.55 puntos porcentuales más que \emph{Buy \& Hold}, con menor volatilidad (15.07\,\%), el mismo \emph{drawdown} ($-10.50$\,\%) y un Sharpe superior (1.39). Sin embargo, todo el resultado depende de \emph{una sola} decisión: la entrada del 16/04/2025, después de la cual la estrategia permaneció invertida hasta el final (exposición de 90.2\,\%). Entre el inicio del \emph{backtest} y esa fecha, NAFTRAC cayó 1.79\,\% (con un mínimo de $-6.87$\,\% el 07/04/2025); comprar a 50.16 MXN en lugar de 51.08 MXN explica toda la diferencia: $71.36/50.16 - 1 \approx 42.3$\,\%. Con una sola operación no existe evidencia estadística de una habilidad repetible. La ventaja tampoco resiste un cambio en los datos: sin las filas de relleno de los feriados de la BMV, CONJ\_E1 rinde 39.98\,\% frente a 40.12\,\% de \emph{Buy \& Hold} (sección~\ref{sec:limitaciones}).
+
+\textbf{STOCH\_E2 (cruce puro del estocástico).} Rindió $+11.62$\,\%, con un Sharpe de 0.60 y el peor \emph{drawdown} del grupo ($-18.49$\,\%, del 28/01/2026 al 18/08/2026), a pesar de estar invertida solo la mitad del tiempo (50.8\,\%). Sus 191 cambios de posición (96 entradas y 95 salidas) la vuelven muy sensible a los costos.
+
+\subsection{Sensibilidad a los costos de transacción}
+La Tabla~\ref{tab:costos} repite el experimento con un costo de 10 puntos base (0.10\,\%) por cada entrada y salida.
+
+\begin{table}[H]\centering\small
+\caption{NAFTRAC.MX, 12/02/2025--27/11/2026, MXN, costo de 10 pb por operación}\label{tab:costos}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\encabezadometricas
+\midrule
+\tablainput{tablas/naftrac_2a_10bps.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+El efecto es proporcional a la rotación: cada cambio de posición resta 0.10\,\% al rendimiento de esa sesión, lo que equivale aproximadamente a multiplicar el capital por $(1 - 0.001)$. CONJ\_E1 (un cambio) pasa de 42.25\,\% a 42.11\,\% y MM\_E4 (tres cambios) de 2.39\,\% a 2.08\,\%, mientras que STOCH\_E2 cambia de signo: con 191 cambios, $1.1162 \times 0.999^{191} \approx 0.922$, es decir, de $+11.62$\,\% a $-7.79$\,\%, con un Sharpe de $-0.34$ y un \emph{drawdown} de $-24.49$\,\%. Una estrategia de alta rotación que parece rentable sin costos puede destruir capital con un costo modesto.
+
+\subsection{Cambio de régimen: WALMEX y una ventana de cuatro años}
+Para evaluar si las conclusiones dependen de la dinámica del mercado, el mismo experimento se aplicó a WALMEX.MX en las mismas fechas (un activo lateral y bajista) y a NAFTRAC.MX en una ventana de cuatro años que incluye la caída de 2024.
+
+\begin{table}[H]\centering\small
+\caption{WALMEX.MX, 12/02/2025--27/11/2026, MXN, sin costos}\label{tab:caso_walmex}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\encabezadometricas
+\midrule
+\tablainput{tablas/walmex_2a_0bps.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.93\linewidth]{figuras/curvas_walmex_2a.png}
+\caption{Evolución del capital (base 1.0, MXN) en WALMEX.MX con las mismas estrategias y fechas}\label{fig:curvas_walmex}
+\end{figure}
+
+En WALMEX, \emph{Buy \& Hold} perdió $-4.38$\,\% con una volatilidad de 25.18\,\% y un máximo \emph{drawdown} de $-29.61$\,\% (del 21/05/2025 al 21/09/2026). Ninguna de las tres estrategias logró un retorno positivo: MM\_E4 perdió $-5.72$\,\%, CONJ\_E1 $-12.69$\,\% y STOCH\_E2 $-28.56$\,\% ($-41.07$\,\% con 10 pb). MM\_E4 redujo la volatilidad (15.64\,\%) y el \emph{drawdown} ($-24.96$\,\%) al permanecer en efectivo el 65.9\,\% del tiempo, pero en un mercado sin dirección (la EMA 20 estuvo por encima de la EMA 50 solo en el 37.1\,\% de las sesiones) sus 6 entradas produjeron pérdidas por señales falsas (\emph{whipsaws}): en febrero de 2026 entró el día 20, salió el 23, volvió a entrar el 24 y salió el 25, cuatro cambios de posición en cuatro sesiones. CONJ\_E1, la mejor en NAFTRAC, quedó por debajo de \emph{Buy \& Hold}.
+
+\begin{table}[H]\centering\small
+\caption{NAFTRAC.MX, ventana de cuatro años (08/02/2023--27/11/2026, 954 sesiones), MXN, sin costos}\label{tab:caso_naftrac4}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\encabezadometricas
+\midrule
+\tablainput{tablas/naftrac_4a_0bps.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+En la ventana de cuatro años, MM\_E4 sí participó en las tendencias: 8 entradas, exposición de 52.0\,\% y un retorno de 33.90\,\% (Sharpe 0.73) frente a 53.39\,\% de \emph{Buy \& Hold} (Sharpe 0.80). Aun así, no protegió el capital en la caída de 2024. \emph{Buy \& Hold} perdió 13.61\,\% entre el 07/02/2024 y el 30/12/2024; en ese lapso MM\_E4 estuvo invertida solo el 35.0\,\% del tiempo y aun así perdió 11.35\,\%, porque sus cruces falsos (nueve cambios de posición entre marzo y octubre, como salir el 12/03, entrar el 18/03, salir el 19/03 y entrar el 20/03) la hicieron comprar después de las alzas y vender después de las caídas. Después se perdió el rebote de enero de 2025, volvió a entrar el 27/01/2025 y siguió invertida durante la caída de abril, que llevó su máximo \emph{drawdown} a $-13.50$\,\% el 07/04/2025, prácticamente igual al de \emph{Buy \& Hold}. Además, aunque la EMA 20 ya estaba por encima de la EMA 50 al inicio de la ventana, su primera entrada llegó hasta el 16/11/2023, tras 195 sesiones en efectivo. CONJ\_E1 rindió 40.42\,\% con un Sharpe de 0.73 y un \emph{drawdown} mayor que el de \emph{Buy \& Hold} ($-14.46$\,\%, registrado en 2023). STOCH\_E2 acumuló 200 entradas y un retorno de 7.49\,\%, que con 10 pb se convierte en $-27.88$\,\%.
+
+\subsection{Dispersión de resultados y riesgo de sobreajuste}
+La Figura~\ref{fig:dispersion} compara el Sharpe de las 27 estrategias en NAFTRAC y en WALMEX durante las mismas fechas. En NAFTRAC solo 3 de las 27 superaron el Sharpe de \emph{Buy \& Hold} (STOCH\_E3 con 1.50, CONJ\_E1 con 1.39 y CONJ\_E3 con 1.34); en WALMEX lo superaron 11, porque la referencia pasiva fue muy débil (Sharpe de 0.03). Las tres mejores estrategias de NAFTRAC obtuvieron en WALMEX Sharpes de 0.14, $-0.28$ y $-0.79$, y la correlación de rangos de Spearman entre ambos activos es de apenas 0.16. Elegir ``la mejor estrategia'' a partir de un solo \emph{backtest} equivale, por tanto, a ajustar el modelo al ruido de la muestra.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.85\linewidth]{figuras/dispersion_sharpe.png}
+\caption{Sharpe de las 27 estrategias en NAFTRAC.MX y WALMEX.MX (12/02/2025--27/11/2026)}\label{fig:dispersion}
+\end{figure}
+
+\subsection{Síntesis del caso}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item En un mercado alcista, \emph{Buy \& Hold} fue difícil de superar: solo una de las tres estrategias seleccionadas lo hizo, con una única operación, y su ventaja en retorno desaparece al eliminar las filas de relleno de los datos.
+\item La regla de entrada por eventos hizo que el seguidor de tendencia estándar (MM\_E4) se perdiera casi todo el tramo alcista; su bajo riesgo fue consecuencia de estar fuera del mercado, no de una mejor gestión del riesgo.
+\item La alta rotación (STOCH\_E2) convierte resultados positivos en negativos con costos realistas.
+\item El desempeño relativo de las estrategias cambia con el régimen y con el activo; ninguna dominó en los tres escenarios.
+\end{enumerate}
+
+% ==================================================================
+\section{Limitaciones del modelo y pensamiento crítico}\label{sec:limitaciones}
+% ==================================================================
+\paragraph{Costos de transacción, \emph{slippage} y \emph{spreads}.} Con el valor por defecto (0 pb), el \emph{backtester} no descuenta comisiones, impuestos, \emph{slippage} ni el diferencial de compra-venta. El costo opcional es un porcentaje fijo por cambio de posición: no modela comisiones mínimas, el IVA sobre comisiones, el impacto de mercado ni \emph{spreads} variables, que son mayores en emisoras menos líquidas.
+
+\paragraph{Sobreajuste y validación fuera de muestra.} Se probaron 27 estrategias con parámetros ajustables sobre una sola muestra. La baja correlación de rangos entre activos (0.16) muestra que el mejor resultado histórico no se transfiere. Una evaluación seria requiere separar periodos de entrenamiento y prueba (\emph{walk-forward}) y corregir el Sharpe por el número de pruebas realizadas, como propone el Sharpe deflactado.
+
+\paragraph{Supuestos del Sharpe y de la anualización.} El Sharpe usa $r_f = 0$. En México la tasa libre de riesgo ha sido significativamente positiva en el periodo, por lo que $r_f = 0$ sobreestima el Sharpe de todas las alternativas. A la vez, el \emph{backtest} no remunera el efectivo: cuando una estrategia Long-Only está fuera del mercado gana 0\,\%, cuando en la práctica invertiría en instrumentos como CETES, lo que subestima su rendimiento frente a \emph{Buy \& Hold}. La anualización usa 252 sesiones para acciones y ETFs, una convención que no coincide exactamente con el calendario de la BMV, y 365 para criptoactivos, que cotizan 24/7.
+
+\paragraph{Rentabilidad relativa frente a absoluta.} Superar a \emph{Buy \& Hold} no implica ganar dinero. En WALMEX, 11 de las 27 estrategias superaron el Sharpe de \emph{Buy \& Hold}, pero tres de ellas (MM\_E3, OBV\_E3 y SAR\_E1) terminaron con retorno total negativo. El propio \emph{Buy \& Hold} tuvo un Sharpe positivo (0.03) y un retorno total de $-4.38$\,\%: el Sharpe usa la media aritmética de los rendimientos diarios, mientras que el retorno total es compuesto, y la volatilidad reduce el crecimiento compuesto en aproximadamente $\sigma^2/2 \approx 0.2518^2/2 \approx 3.2$\,\% anual. Las conclusiones deben distinguir entre desempeño relativo y absoluto, y entre rendimiento medio y compuesto.
+
+\paragraph{Dependencia del estado inicial y del calentamiento.} Las estrategias por eventos dependen de la fecha de inicio (caso MM\_E4), y los suavizados exponenciales conservan peso de su semilla al iniciar el \emph{backtest} (14.1\,\% en la EMA 50). Un cambio de pocos días en la fecha de inicio puede alterar las primeras señales.
+
+\paragraph{Ejecución y gestión del riesgo.} El modelo supone que la operación se ejecuta al mismo cierre que generó la señal; en la práctica se ejecutaría en la siguiente apertura, con otro precio. No hay dimensionamiento de posiciones, \emph{stop-loss} ni ventas en corto, y la cesta se eligió con información actual, lo que introduce sesgo de supervivencia.
+
+\paragraph{Calidad y reproducibilidad de los datos.}\label{sec:reproducibilidad} Los precios de Yahoo Finance son ajustados por dividendos y \emph{splits}. Se detectaron dos problemas:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Calendario de la serie.} La serie de NAFTRAC.MX sigue el calendario de la bolsa de Nueva York. En el periodo del caso incluye 15 filas de relleno, con volumen cero y el cierre del día anterior, en feriados de la BMV (por ejemplo, el 17/04/2025, Jueves Santo, y el 16/09/2025). Además, omite 15 sesiones en que la BMV operó pero Nueva York cerró, como el 04/07/2025, que WALMEX.MX sí registra. Las filas de relleno no modifican el OBV, pero entran en las ventanas de las medias y del RSI y aportan rendimientos de cero que reducen la volatilidad medida. El cruce que activó la primera entrada de MM\_E4 ocurrió en una de ellas: el 02/04/2026, Jueves Santo, las medias se actualizaron con un precio repetido. Al eliminar esas 15 filas y repetir el cálculo, el \emph{backtest} cubre 435 sesiones (del 14/02/2025 al 27/11/2026). En ese recálculo, \emph{Buy \& Hold} rinde 40.12\,\% (Sharpe 1.25) y CONJ\_E1 rinde 39.98\,\% con dos operaciones, por lo que su ventaja en retorno total desaparece, aunque conserva un Sharpe mayor (1.39). MM\_E4 entra el 06/04/2026 y rinde 3.31\,\%.
+\item \textbf{Variaciones entre descargas.} El mismo rango descargado en distintos momentos del mismo día produjo precios ajustados que difieren en el séptimo dígito (por ejemplo, un cierre de 51.079689 frente a 51.079681). Esa diferencia basta para alterar señales que dependen de igualdades exactas o de toda la trayectoria: SAR\_E1 en WALMEX obtuvo un Sharpe de 0.07 con los datos guardados y de $-0.09$ con otra descarga, y STOCH\_E2 en NAFTRAC (cuatro años) obtuvo retornos de 5.75\,\%, 6.13\,\% y 7.49\,\% en tres descargas. Por esta razón el caso práctico se calcula sobre una copia fija de los datos.
+\end{itemize}
+
+\subsection{Propuestas de mejora}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Validación \emph{walk-forward} con periodos de entrenamiento y prueba, y reporte del Sharpe deflactado.
+\item Costos por defecto mayores a cero, con comisión mínima, IVA y un \emph{spread} estimado por activo.
+\item Tasa libre de riesgo real (CETES) en el Sharpe y remuneración del efectivo en los periodos fuera del mercado.
+\item Variantes de estado para las estrategias de cruce (por ejemplo, posición $= \mathbf{1}\{\EMA_{20} > \EMA_{50}\}$) y un calentamiento de 3 a 5 vidas medias.
+\item Ejecución en la apertura siguiente, gestión del riesgo con \emph{stop-loss} basado en volatilidad (ATR) y \emph{backtesting} a nivel portafolio.
+\item Versionado de los datos de entrada de cada análisis, validación del calendario de cada serie contra el de su bolsa y eliminación de las filas de relleno (volumen cero con cierre repetido).
+\end{enumerate}
+
+% ==================================================================
+\section{Aportaciones propias sobre el repositorio de clase}\label{sec:aportaciones}
+% ==================================================================
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item Cesta centralizada en \cod{src/config.py}, ampliada con WALMEX.MX, GFNORTEO.MX, FEMSAUBD.MX, CEMEXCPO.MX y NAFTRAC.MX.
+\item Divisa correcta por activo en el escáner y en la terminal (el original etiquetaba todos los cierres como USD) y anualización de 365 días para criptoactivos.
+\item Costo opcional por operación, número de operaciones y exposición en el \emph{backtester}; corrección para que \emph{Buy \& Hold} no se confunda con una columna de posición.
+\item Flujo compartido \cod{src/pipeline.py}, para que la terminal y el caso práctico usen exactamente el mismo código.
+\item Terminal con ticker libre, rango de fechas fijo, tabla de métricas con supuestos visibles, comparativa de varias estrategias y caché con vigencia de una hora; corrección del marcador espurio de ``salida'' en la primera sesión del gráfico.
+\item Bitácora CSV con columnas fijas y fecha de escaneo, dependencias con versiones exactas, permisos explícitos del \emph{workflow} y Python 3.12.
+\item 15 pruebas automatizadas y un \emph{workflow} de pruebas en cada \emph{push}.
+\end{itemize}
+
+% ==================================================================
+\section{Conclusiones}
+% ==================================================================
+Se construyó y desplegó un sistema modular que cubre el ciclo completo del análisis técnico cuantitativo: obtención de datos, cálculo de ocho indicadores, generación de 27 estrategias Long-Only, evaluación histórica con cuatro métricas, automatización diaria en GitHub Actions y una terminal interactiva en Streamlit Cloud. La separación entre lógica y presentación, el flujo compartido y las pruebas automatizadas permiten extender el sistema con nuevos activos, indicadores o estrategias sin alterar lo existente.
+
+El caso práctico muestra que el valor del sistema está en la evaluación crítica más que en la generación de señales. En el tramo alcista de NAFTRAC, \emph{Buy \& Hold} ($+39.70$\,\%, Sharpe 1.22) superó a la mayoría de las estrategias; la única que lo superó (CONJ\_E1) dependió de una sola operación, y el seguidor de tendencia estándar quedó fuera del mercado por la forma en que se codifican las entradas. Los costos, el régimen de mercado y la calidad de los datos (el calendario de la serie y las variaciones entre descargas) cambiaron las conclusiones. Las señales técnicas deben tratarse como hipótesis por validar fuera de muestra, con costos realistas y gestión del riesgo, y no como garantías de rentabilidad.
+
+% ==================================================================
+\clearpage
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+\begin{list}{}{\leftmargin=1.2em\itemindent=-1.2em\itemsep=3pt}\small
+\item Appel, G. (2005). \textit{Technical analysis: Power tools for active investors}. FT Prentice Hall.
+\item Bailey, D. H., Borwein, J. M., López de Prado, M., \& Zhu, Q. J. (2014). Pseudo-mathematics and financial charlatanism: The effects of backtest overfitting on out-of-sample performance. \textit{Notices of the American Mathematical Society, 61}(5), 458--471. \url{https://doi.org/10.1090/noti1105}
+\item Bailey, D. H., \& López de Prado, M. (2014). The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting, and non-normality. \textit{The Journal of Portfolio Management, 40}(5), 94--107. \url{https://doi.org/10.3905/jpm.2014.40.5.094}
+\item Bollinger, J. (2001). \textit{Bollinger on Bollinger Bands}. McGraw-Hill.
+\item Brock, W., Lakonishok, J., \& LeBaron, B. (1992). Simple technical trading rules and the stochastic properties of stock returns. \textit{The Journal of Finance, 47}(5), 1731--1764. \url{https://doi.org/10.1111/j.1540-6261.1992.tb04681.x}
+\item GitHub. (2026). \textit{GitHub Actions documentation}. \url{https://docs.github.com/en/actions}
+\item Granville, J. E. (1963). \textit{Granville's new key to stock market profits}. Prentice-Hall.
+\item Lo, A. W., Mamaysky, H., \& Wang, J. (2000). Foundations of technical analysis: Computational algorithms, statistical inference, and empirical implementation. \textit{The Journal of Finance, 55}(4), 1705--1765. \url{https://doi.org/10.1111/0022-1082.00265}
+\item McKinney, W. (2010). Data structures for statistical computing in Python. En S. van der Walt \& J. Millman (Eds.), \textit{Proceedings of the 9th Python in Science Conference} (pp.~56--61). \url{https://doi.org/10.25080/Majora-92bf1922-00a}
+\item Murphy, J. J. (1999). \textit{Technical analysis of the financial markets: A comprehensive guide to trading methods and applications}. New York Institute of Finance.
+\item Nájera Salmerón, J. A. (2026, 21 de octubre). \textit{Indicadores técnicos: Sinergia cuantitativa y sistemas de múltiple confirmación} [Material de clase, Módulo VI]. Diplomado en Finanzas Bursátiles Cuantitativas con Python.
+\item Nájera Salmerón, J. A. (2026). \textit{trading\_quant\_system} [Repositorio de código]. GitHub. \url{\urlbase}
+\item Sharpe, W. F. (1994). The Sharpe ratio. \textit{The Journal of Portfolio Management, 21}(1), 49--58. \url{https://doi.org/10.3905/jpm.1994.409501}
+\item Streamlit. (2026). \textit{Streamlit Community Cloud documentation}. \url{https://docs.streamlit.io/deploy/streamlit-community-cloud}
+\item Wilder, J. W. (1978). \textit{New concepts in technical trading systems}. Trend Research.
+\item yfinance. (2026). \textit{yfinance} (versión 1.8.0) [Software]. Python Package Index. \url{https://pypi.org/project/yfinance/}
+\end{list}
+
+% ==================================================================
+\clearpage
+\appendix
+\section{Métricas de las 27 estrategias en NAFTRAC.MX}\label{anexo:completo}
+Periodo 12/02/2025--27/11/2026 (450 sesiones), MXN, sin costos. Las estrategias sin operaciones (RSI\_E4 y CONJ\_E2) no generaron ninguna señal de entrada en la muestra y sus métricas son cero.
+
+\begin{table}[H]\centering\footnotesize
+\caption{Métricas de las 27 estrategias y \emph{Buy \& Hold} (NAFTRAC.MX)}\label{tab:anexo}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\encabezadometricas
+\midrule
+\tablainput{tablas/anexo_naftrac_2a_0bps.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Guía de reproducción}
+\begin{lstlisting}
+git clone https://github.com/mateluna2007-quant/trading_quant_system.git
+cd trading_quant_system
+python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+pytest                              # 15 pruebas (pip install pytest)
+python src/scanner.py               # actualiza data/
+streamlit run app.py                # terminal en http://localhost:8501
+pip install matplotlib
+python -m reporte.caso_practico     # tablas y figuras de este reporte
+\end{lstlisting}
+
+\end{document}

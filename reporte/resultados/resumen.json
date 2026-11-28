@@ -1,0 +1,407 @@
+{
+ "naftrac_2a": {
+  "ticker": "NAFTRAC.MX",
+  "inicio": "2024-11-29",
+  "fin": "2026-11-27",
+  "divisa": "MXN",
+  "sesiones_descargadas": 499,
+  "sesiones_backtest": 450,
+  "backtest_desde": "2025-02-12",
+  "backtest_hasta": "2026-11-27",
+  "cierre_inicial": 51.08,
+  "cierre_final": 71.36,
+  "seleccion_0bps": [
+   {
+    "Estrategia": "Buy & Hold (Mercado)",
+    "Retorno Total (%)": 39.7,
+    "Volatilidad Anual (%)": 16.54,
+    "Max Drawdown (%)": -10.5,
+    "Sharpe Ratio": 1.22,
+    "Operaciones": 0,
+    "Exposición (%)": 100.0
+   },
+   {
+    "Estrategia": "MM_E4_Cruce_EMA (Long-Only)",
+    "Retorno Total (%)": 2.39,
+    "Volatilidad Anual (%)": 6.62,
+    "Max Drawdown (%)": -5.92,
+    "Sharpe Ratio": 0.23,
+    "Operaciones": 2,
+    "Exposición (%)": 17.1
+   },
+   {
+    "Estrategia": "STOCH_E2_Cruce_Puro (Long-Only)",
+    "Retorno Total (%)": 11.62,
+    "Volatilidad Anual (%)": 11.37,
+    "Max Drawdown (%)": -18.49,
+    "Sharpe Ratio": 0.6,
+    "Operaciones": 96,
+    "Exposición (%)": 50.8
+   },
+   {
+    "Estrategia": "CONJ_E1_Momentum (Long-Only)",
+    "Retorno Total (%)": 42.25,
+    "Volatilidad Anual (%)": 15.07,
+    "Max Drawdown (%)": -10.5,
+    "Sharpe Ratio": 1.39,
+    "Operaciones": 1,
+    "Exposición (%)": 90.2
+   }
+  ],
+  "bh_fecha_valle": "2026-03-20",
+  "bh_fecha_pico_previo": "2026-02-11",
+  "entradas_MM_E4_Cruce_EMA": [
+   "2026-04-02",
+   "2026-10-14"
+  ],
+  "entradas_CONJ_E1_Momentum": [
+   "2025-04-16"
+  ],
+  "entradas_STOCH_E2_Cruce_Puro": [
+   "2025-02-18",
+   "2025-02-20",
+   "2025-03-04",
+   "2025-03-12",
+   "2025-03-25",
+   "2025-03-27"
+  ],
+  "seleccion_10bps": [
+   {
+    "Estrategia": "Buy & Hold (Mercado)",
+    "Retorno Total (%)": 39.7,
+    "Volatilidad Anual (%)": 16.54,
+    "Max Drawdown (%)": -10.5,
+    "Sharpe Ratio": 1.22,
+    "Operaciones": 0,
+    "Exposición (%)": 100.0
+   },
+   {
+    "Estrategia": "MM_E4_Cruce_EMA (Long-Only)",
+    "Retorno Total (%)": 2.08,
+    "Volatilidad Anual (%)": 6.61,
+    "Max Drawdown (%)": -6.01,
+    "Sharpe Ratio": 0.21,
+    "Operaciones": 2,
+    "Exposición (%)": 17.1
+   },
+   {
+    "Estrategia": "STOCH_E2_Cruce_Puro (Long-Only)",
+    "Retorno Total (%)": -7.79,
+    "Volatilidad Anual (%)": 11.38,
+    "Max Drawdown (%)": -24.49,
+    "Sharpe Ratio": -0.34,
+    "Operaciones": 96,
+    "Exposición (%)": 50.8
+   },
+   {
+    "Estrategia": "CONJ_E1_Momentum (Long-Only)",
+    "Retorno Total (%)": 42.11,
+    "Volatilidad Anual (%)": 15.07,
+    "Max Drawdown (%)": -10.5,
+    "Sharpe Ratio": 1.38,
+    "Operaciones": 1,
+    "Exposición (%)": 90.2
+   }
+  ],
+  "calentamiento": 49
+ },
+ "naftrac_4a": {
+  "ticker": "NAFTRAC.MX",
+  "inicio": "2022-11-28",
+  "fin": "2026-11-27",
+  "divisa": "MXN",
+  "sesiones_descargadas": 1003,
+  "sesiones_backtest": 954,
+  "backtest_desde": "2023-02-08",
+  "backtest_hasta": "2026-11-27",
+  "cierre_inicial": 46.52,
+  "cierre_final": 71.36,
+  "seleccion_0bps": [
+   {
+    "Estrategia": "Buy & Hold (Mercado)",
+    "Retorno Total (%)": 53.39,
+    "Volatilidad Anual (%)": 15.56,
+    "Max Drawdown (%)": -13.61,
+    "Sharpe Ratio": 0.8,
+    "Operaciones": 0,
+    "Exposición (%)": 100.0
+   },
+   {
+    "Estrategia": "MM_E4_Cruce_EMA (Long-Only)",
+    "Retorno Total (%)": 33.9,
+    "Volatilidad Anual (%)": 11.41,
+    "Max Drawdown (%)": -13.5,
+    "Sharpe Ratio": 0.73,
+    "Operaciones": 8,
+    "Exposición (%)": 52.0
+   },
+   {
+    "Estrategia": "STOCH_E2_Cruce_Puro (Long-Only)",
+    "Retorno Total (%)": 7.49,
+    "Volatilidad Anual (%)": 10.69,
+    "Max Drawdown (%)": -18.49,
+    "Sharpe Ratio": 0.23,
+    "Operaciones": 200,
+    "Exposición (%)": 50.6
+   },
+   {
+    "Estrategia": "CONJ_E1_Momentum (Long-Only)",
+    "Retorno Total (%)": 40.42,
+    "Volatilidad Anual (%)": 13.65,
+    "Max Drawdown (%)": -14.46,
+    "Sharpe Ratio": 0.73,
+    "Operaciones": 5,
+    "Exposición (%)": 76.3
+   }
+  ],
+  "bh_fecha_valle": "2024-12-30",
+  "bh_fecha_pico_previo": "2024-02-07",
+  "entradas_MM_E4_Cruce_EMA": [
+   "2023-11-16",
+   "2024-03-18",
+   "2024-03-20",
+   "2024-09-30",
+   "2024-10-21",
+   "2025-01-27"
+  ],
+  "entradas_CONJ_E1_Momentum": [
+   "2023-03-27",
+   "2023-07-11",
+   "2023-08-29",
+   "2024-11-07",
+   "2025-04-16"
+  ],
+  "entradas_STOCH_E2_Cruce_Puro": [
+   "2023-02-10",
+   "2023-02-15",
+   "2023-02-23",
+   "2023-02-27",
+   "2023-03-09",
+   "2023-03-16"
+  ],
+  "seleccion_10bps": [
+   {
+    "Estrategia": "Buy & Hold (Mercado)",
+    "Retorno Total (%)": 53.39,
+    "Volatilidad Anual (%)": 15.56,
+    "Max Drawdown (%)": -13.61,
+    "Sharpe Ratio": 0.8,
+    "Operaciones": 0,
+    "Exposición (%)": 100.0
+   },
+   {
+    "Estrategia": "MM_E4_Cruce_EMA (Long-Only)",
+    "Retorno Total (%)": 31.91,
+    "Volatilidad Anual (%)": 11.41,
+    "Max Drawdown (%)": -14.36,
+    "Sharpe Ratio": 0.7,
+    "Operaciones": 8,
+    "Exposición (%)": 52.0
+   },
+   {
+    "Estrategia": "STOCH_E2_Cruce_Puro (Long-Only)",
+    "Retorno Total (%)": -27.88,
+    "Volatilidad Anual (%)": 10.71,
+    "Max Drawdown (%)": -34.69,
+    "Sharpe Ratio": -0.75,
+    "Operaciones": 200,
+    "Exposición (%)": 50.6
+   },
+   {
+    "Estrategia": "CONJ_E1_Momentum (Long-Only)",
+    "Retorno Total (%)": 39.16,
+    "Volatilidad Anual (%)": 13.65,
+    "Max Drawdown (%)": -14.81,
+    "Sharpe Ratio": 0.71,
+    "Operaciones": 5,
+    "Exposición (%)": 76.3
+   }
+  ]
+ },
+ "walmex_2a": {
+  "ticker": "WALMEX.MX",
+  "inicio": "2024-11-29",
+  "fin": "2026-11-27",
+  "divisa": "MXN",
+  "sesiones_descargadas": 499,
+  "sesiones_backtest": 450,
+  "backtest_desde": "2025-02-12",
+  "backtest_hasta": "2026-11-27",
+  "cierre_inicial": 55.75,
+  "cierre_final": 53.31,
+  "seleccion_0bps": [
+   {
+    "Estrategia": "Buy & Hold (Mercado)",
+    "Retorno Total (%)": -4.38,
+    "Volatilidad Anual (%)": 25.18,
+    "Max Drawdown (%)": -29.61,
+    "Sharpe Ratio": 0.03,
+    "Operaciones": 0,
+    "Exposición (%)": 100.0
+   },
+   {
+    "Estrategia": "MM_E4_Cruce_EMA (Long-Only)",
+    "Retorno Total (%)": -5.72,
+    "Volatilidad Anual (%)": 15.64,
+    "Max Drawdown (%)": -24.96,
+    "Sharpe Ratio": -0.13,
+    "Operaciones": 6,
+    "Exposición (%)": 34.1
+   },
+   {
+    "Estrategia": "STOCH_E2_Cruce_Puro (Long-Only)",
+    "Retorno Total (%)": -28.56,
+    "Volatilidad Anual (%)": 18.96,
+    "Max Drawdown (%)": -40.44,
+    "Sharpe Ratio": -0.9,
+    "Operaciones": 96,
+    "Exposición (%)": 49.9
+   },
+   {
+    "Estrategia": "CONJ_E1_Momentum (Long-Only)",
+    "Retorno Total (%)": -12.69,
+    "Volatilidad Anual (%)": 20.05,
+    "Max Drawdown (%)": -27.44,
+    "Sharpe Ratio": -0.28,
+    "Operaciones": 3,
+    "Exposición (%)": 73.7
+   }
+  ],
+  "bh_fecha_valle": "2026-09-21",
+  "bh_fecha_pico_previo": "2025-05-21",
+  "entradas_MM_E4_Cruce_EMA": [
+   "2025-03-27",
+   "2025-10-15",
+   "2026-02-20",
+   "2026-02-24",
+   "2026-04-01",
+   "2026-10-20"
+  ],
+  "entradas_CONJ_E1_Momentum": [
+   "2025-06-26",
+   "2026-03-13",
+   "2026-05-07"
+  ],
+  "entradas_STOCH_E2_Cruce_Puro": [
+   "2025-02-13",
+   "2025-02-18",
+   "2025-03-04",
+   "2025-03-07",
+   "2025-03-12",
+   "2025-03-14"
+  ],
+  "seleccion_10bps": [
+   {
+    "Estrategia": "Buy & Hold (Mercado)",
+    "Retorno Total (%)": -4.38,
+    "Volatilidad Anual (%)": 25.18,
+    "Max Drawdown (%)": -29.61,
+    "Sharpe Ratio": 0.03,
+    "Operaciones": 0,
+    "Exposición (%)": 100.0
+   },
+   {
+    "Estrategia": "MM_E4_Cruce_EMA (Long-Only)",
+    "Retorno Total (%)": -6.75,
+    "Volatilidad Anual (%)": 15.66,
+    "Max Drawdown (%)": -25.7,
+    "Sharpe Ratio": -0.17,
+    "Operaciones": 6,
+    "Exposición (%)": 34.1
+   },
+   {
+    "Estrategia": "STOCH_E2_Cruce_Puro (Long-Only)",
+    "Retorno Total (%)": -41.07,
+    "Volatilidad Anual (%)": 19.02,
+    "Max Drawdown (%)": -49.06,
+    "Sharpe Ratio": -1.46,
+    "Operaciones": 96,
+    "Exposición (%)": 49.9
+   },
+   {
+    "Estrategia": "CONJ_E1_Momentum (Long-Only)",
+    "Retorno Total (%)": -13.13,
+    "Volatilidad Anual (%)": 20.05,
+    "Max Drawdown (%)": -27.72,
+    "Sharpe Ratio": -0.29,
+    "Operaciones": 3,
+    "Exposición (%)": 73.7
+   }
+  ]
+ },
+ "sensibilidad_parametros": {
+  "mm_20_50": {
+   "operaciones": 2,
+   "retorno": 2.39,
+   "exposicion": 17.1,
+   "sesiones": 450
+  },
+  "mm_10_30": {
+   "operaciones": 8,
+   "retorno": 24.86,
+   "exposicion": 70.4,
+   "sesiones": 470
+  },
+  "bb_2.0": {
+   "pct_fuera_bandas": 12.2
+  },
+  "bb_2.5": {
+   "pct_fuera_bandas": 2.0
+  },
+  "rsi_14": {
+   "pct_extremos": 7.8
+  },
+  "rsi_7": {
+   "pct_extremos": 23.8
+  },
+  "stoch_14": {
+   "cruces_alcistas": 96
+  },
+  "stoch_5": {
+   "cruces_alcistas": 100
+  },
+  "ema20_sobre_ema50_pct": 78.2
+ },
+ "verificacion_suavizado": {
+  "EMA 20": {
+   "alfa": 0.0952,
+   "vida_media": 6.9,
+   "peso_semilla_pct": 0.7
+  },
+  "EMA 50": {
+   "alfa": 0.0392,
+   "vida_media": 17.3,
+   "peso_semilla_pct": 14.1
+  },
+  "EMA 12 (MACD)": {
+   "alfa": 0.1538,
+   "vida_media": 4.1,
+   "peso_semilla_pct": 0.0
+  },
+  "EMA 26 (MACD)": {
+   "alfa": 0.0741,
+   "vida_media": 9.0,
+   "peso_semilla_pct": 2.3
+  },
+  "Wilder 14 (RSI, ADX)": {
+   "alfa": 0.0714,
+   "vida_media": 9.4,
+   "peso_semilla_pct": 2.6
+  }
+ },
+ "dispersion": {
+  "naftrac_supera_bh_sharpe": 3,
+  "walmex_supera_bh_sharpe": 11,
+  "spearman_sharpe_naftrac_walmex": 0.16,
+  "top3_naftrac": [
+   "STOCH_E3_Filtro_Institucional",
+   "CONJ_E1_Momentum",
+   "CONJ_E3_Institucional"
+  ],
+  "top3_naftrac_sharpe_en_walmex": [
+   0.14,
+   -0.28,
+   -0.79
+  ]
+ }
+}
